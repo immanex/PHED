@@ -1,0 +1,98 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import NoticeBanner from '@/components/NoticeBanner.astro';
+import QuickActions from '@/components/QuickActions.astro';
+import Button from '@/components/Button.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import { SITE, PORTALS } from '@/lib/site';
+---
+
+<BaseLayout title={SITE.name}>
+  <NoticeBanner id="demo" variant="warn">
+    <strong>Concept demonstration build.</strong> All sample content is clearly labelled. This is not
+    the live PHED website.
+  </NoticeBanner>
+
+  {/* ── Hero ── */}
+  <section class="bg-brand text-brand-ink">
+    <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
+      <PendingChip
+        label="Sample hero — real photography arrives with brand assets (G7)"
+        class="mb-4"
+      />
+      <h1 class="max-w-2xl text-4xl md:text-5xl">
+        Reliable electricity for Rivers, Bayelsa, Akwa&nbsp;Ibom and Cross&nbsp;River states
+      </h1>
+      <p class="mt-4 max-w-xl text-lg text-brand-ink/80">
+        {SITE.description}
+      </p>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <Button href={PORTALS.payments.href} variant="accent" size="lg" external>
+          Pay Your Bill
+        </Button>
+        <Button href="/support" variant="onBrand" size="lg"> Support Centre </Button>
+      </div>
+    </div>
+  </section>
+
+  {/* ── Quick actions ── */}
+  <section class="mx-auto -mt-6 max-w-5xl px-4">
+    <h2 class="sr-only">Quick actions</h2>
+    <QuickActions />
+  </section>
+
+  {/* ── About intro ── */}
+  <section class="mx-auto max-w-4xl px-4 py-16 text-center">
+    <h2 class="text-2xl md:text-3xl">About PHED</h2>
+    <p class="mt-4 text-ink-muted">
+      Port Harcourt Electricity Distribution Plc (PHED) took over electricity distribution on
+      1&nbsp;November 2013 following the unbundling of PHCN under the Electric Power Sector Reform
+      Act&nbsp;2005. We serve over fourteen million people across four states in Nigeria's
+      South‑South region.
+    </p>
+    <PendingChip label="Founding-date narrative pending PHED legal review (G8/D28)" class="mt-4" />
+    <div class="mt-6">
+      <Button href="/about" variant="outline">Learn more about PHED</Button>
+    </div>
+  </section>
+
+  {/* ── Zone finder teaser ── */}
+  <section class="bg-tint">
+    <div class="mx-auto max-w-4xl px-4 py-16 text-center">
+      <h2 class="text-2xl md:text-3xl">Find your zone</h2>
+      <p class="mt-4 text-ink-muted">
+        Need to contact your local PHED office? Find your zone manager and feeder contacts in
+        two&nbsp;taps.
+      </p>
+      <div class="mt-6">
+        <Button href="/zones" variant="primary">Browse zones</Button>
+      </div>
+    </div>
+  </section>
+
+  {/* ── Self-service portals ── */}
+  <section class="mx-auto max-w-5xl px-4 py-16">
+    <h2 class="text-center text-2xl md:text-3xl">Self-service portals</h2>
+    <p class="mt-3 text-center text-ink-muted">
+      Manage your account, report faults, and access PHED services online.
+    </p>
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      {
+        Object.values(PORTALS).map((p) => (
+          <li>
+            <a
+              href={p.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="block rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line transition-shadow hover:shadow-md hover:ring-line-strong"
+            >
+              <span class="font-semibold text-link">{p.label}</span>
+              <p class="mt-1 text-sm text-ink-muted">{p.description}</p>
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</BaseLayout>

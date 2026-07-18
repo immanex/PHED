@@ -1,0 +1,44 @@
+---
+/** TRICE core-values tiles (audit 4.2). Content is fixed brand copy, so it
+ *  lives here rather than being passed in. */
+const VALUES = [
+  { letter: 'T', title: 'Teamwork', text: 'We work as one team across every zone and function.' },
+  {
+    letter: 'R',
+    title: 'Reliability',
+    text: 'We supply quality, dependable power our customers can plan around.',
+  },
+  {
+    letter: 'I',
+    title: 'Integrity',
+    text: 'We operate honestly and transparently with our customers and each other.',
+  },
+  {
+    letter: 'C',
+    title: 'Customer Service',
+    text: 'We put the needs of our valued customers first.',
+  },
+  {
+    letter: 'E',
+    title: 'Excellence',
+    text: 'We hold ourselves to a world-class standard in everything we do.',
+  },
+] as const;
+---
+
+<ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+  {
+    VALUES.map((v) => (
+      <li class="rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line">
+        <span
+          aria-hidden="true"
+          class="grid size-11 place-items-center rounded-lg bg-accent text-lg font-bold text-accent-ink"
+        >
+          {v.letter}
+        </span>
+        <h3 class="mt-3 text-base font-semibold text-heading">{v.title}</h3>
+        <p class="mt-1 text-sm text-ink-muted">{v.text}</p>
+      </li>
+    ))
+  }
+</ul>

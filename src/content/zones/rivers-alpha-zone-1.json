@@ -1,0 +1,25 @@
+{
+  "state": "Rivers",
+  "zoneName": "Alpha Zone 1 — Trans Amadi",
+  "zoneType": "Alpha",
+  "head": {
+    "role": "Zonal Head",
+    "name": "Sample Name",
+    "phone": "09087838800"
+  },
+  "feeders": [
+    {
+      "area": "Trans Amadi Industrial",
+      "role": "Feeder Manager",
+      "name": "Sample Manager",
+      "phone": "09087838801"
+    },
+    {
+      "area": "Woji / Elelenwo",
+      "role": "Feeder Manager",
+      "name": "Sample Manager",
+      "phone": "09087838801"
+    }
+  ],
+  "_sample": true
+}

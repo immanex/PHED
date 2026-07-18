@@ -1,0 +1,53 @@
+---
+/** Site-wide notice strip (outage notices, tariff updates, demo notes).
+ *  Dismissal is remembered for the session only. */
+interface Props {
+  id: string;
+  variant?: 'info' | 'warn' | 'danger';
+  dismissible?: boolean;
+}
+
+const { id, variant = 'info', dismissible = true } = Astro.props;
+const styles = {
+  info: 'bg-tint text-ink',
+  warn: 'bg-warn-surface text-warn-ink',
+  danger: 'bg-danger-surface text-danger',
+};
+---
+
+<div class={styles[variant]} role="status" data-notice-id={id}>
+  <div class="mx-auto flex max-w-6xl items-start gap-3 px-4 py-2.5 text-sm">
+    <p class="flex-1"><slot /></p>
+    {
+      dismissible && (
+        <button
+          type="button"
+          data-notice-dismiss
+          class="-mr-1 rounded-sm p-1 font-bold hover:opacity-70"
+          aria-label="Dismiss notice"
+        >
+          ✕
+        </button>
+      )
+    }
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-notice-id]').forEach((el) => {
+    const key = `phed-notice-${el.dataset.noticeId}`;
+    try {
+      if (sessionStorage.getItem(key) === 'dismissed') el.remove();
+    } catch {
+      /* storage unavailable */
+    }
+    el.querySelector('[data-notice-dismiss]')?.addEventListener('click', () => {
+      try {
+        sessionStorage.setItem(key, 'dismissed');
+      } catch {
+        /* storage unavailable */
+      }
+      el.remove();
+    });
+  });
+</script>

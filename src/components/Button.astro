@@ -1,0 +1,51 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  href?: string;
+  type?: 'button' | 'submit';
+  variant?: 'primary' | 'accent' | 'outline' | 'onBrand';
+  size?: 'sm' | 'md' | 'lg';
+  external?: boolean;
+  class?: string;
+}
+
+const {
+  href,
+  type = 'button',
+  variant = 'primary',
+  size = 'md',
+  external = false,
+  class: className = '',
+} = Astro.props;
+
+const base =
+  'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition-colors';
+const variants = {
+  primary: 'bg-interactive text-interactive-ink hover:opacity-90',
+  accent: 'bg-accent text-accent-ink hover:opacity-90',
+  outline: 'border border-line-strong text-ink hover:bg-tint',
+  onBrand: 'border border-brand-ink/40 text-brand-ink hover:bg-brand-ink/10',
+};
+/* sm is desktop-only (pointer); md/lg meet the 44px touch-target baseline. */
+const sizes = { sm: 'min-h-10 px-3 text-sm', md: 'min-h-11 px-4', lg: 'min-h-12 px-6 text-lg' };
+const cls = `${base} ${variants[variant]} ${sizes[size]} ${className}`;
+---
+
+{
+  href ? (
+    <a
+      href={href}
+      class={cls}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+    >
+      <slot />
+      {external && <Icon name="external" class="size-4" />}
+      {external && <span class="sr-only">(opens in a new tab)</span>}
+    </a>
+  ) : (
+    <button type={type} class={cls}>
+      <slot />
+    </button>
+  )
+}

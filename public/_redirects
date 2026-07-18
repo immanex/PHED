@@ -1,0 +1,34 @@
+# Cloudflare Pages redirects — 301 map from old PHED URLs to new structure.
+# Ref: https://developers.cloudflare.com/pages/configuration/redirects/
+# Source: PHED_Redesign_Plan.md §1 old → new mapping table.
+
+# About pages
+/aboutus-page          /about            301
+/our-company           /about            301
+
+# Leadership / Board
+/leadership            /about/leadership 301
+/board-of-directors    /about/leadership 301
+
+# Contact, Privacy, Media and Careers keep their old paths (/contact,
+# /privacy-policy, /media, /careers) — the new pages live at the same URLs,
+# so no redirect is needed (a self-referential 301 would be a redirect loop).
+
+# Support / Service pages
+/customer-service      /support          301
+/service-information   /support/new-connection 301
+/faq                   /support/faq      301
+/faq-on-myto           /support/tariffs  301
+/safety                /support/safety   301
+/customer-forms        /support/forms    301
+/map-vendors           /support/map-vendors 301
+/nsc-customer-form     /support/new-connection/apply 301
+
+# Zone pages
+/rivers                /zones/rivers     301
+/bayelsa               /zones/bayelsa    301
+/awkaibom              /zones/akwa-ibom  301
+/cross-river           /zones/cross-river 301
+
+# Media / Blog
+/blogs                 /media            301

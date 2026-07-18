@@ -1,0 +1,19 @@
+---
+/** Visible marker for sample/pending content — success criterion: nothing
+ *  placeholder ships without one of these (plan §Success criteria). */
+interface Props {
+  label?: string;
+  class?: string;
+}
+
+const { label = 'Sample content — for illustration', class: className = '' } = Astro.props;
+---
+
+<span
+  class={`inline-flex items-center gap-1.5 rounded-full bg-warn-surface px-2.5 py-1 text-xs font-medium whitespace-nowrap text-warn-ink ${className}`}
+>
+  <svg class="size-2 shrink-0" viewBox="0 0 8 8" fill="currentColor" aria-hidden="true">
+    <circle cx="4" cy="4" r="4"></circle>
+  </svg>
+  {label}
+</span>

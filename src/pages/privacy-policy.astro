@@ -1,0 +1,101 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { SITE } from '@/lib/site';
+
+/* Content carried over from the current site's Privacy Notice (audit 7.3):
+   effective 9 June 2026, aligned to the Nigeria Data Protection Act (NDPA) 2023.
+   Label standardised to "Privacy Notice" everywhere. */
+const effectiveDate = '9 June 2026';
+
+const sections = [
+  {
+    heading: 'Personal data we collect',
+    body: 'Identification information (name, date of birth, gender, nationality, government-issued ID numbers, photographs); contact information (address, phone, email); employment and professional information; financial information (bank details, tax ID, payment records); digital and technical information (IP address, device identifiers, access logs, usage data); and, where necessary, sensitive personal data (health, biometric data, racial or ethnic origin, religious or philosophical beliefs, political opinions, and other protected categories).',
+  },
+  {
+    heading: 'Purpose of processing',
+    body: 'Legal compliance; managing employee, contractor, customer and vendor relationships; provision of electricity services; contract administration; meeting legal, regulatory and audit obligations; risk management and fraud prevention; protecting the assets, systems and reputation of PHED; protecting the vital interests of individuals; statutory reporting; and other legitimate business purposes.',
+  },
+  {
+    heading: 'Lawful bases for processing',
+    body: 'Consent; performance of a contract; legal and regulatory compliance; protection of vital interests; legitimate interests (balanced against the rights of data subjects); and public-interest or official-authority tasks where applicable.',
+  },
+  {
+    heading: 'Sharing and disclosure',
+    body: 'We may share personal data with government and regulatory authorities; data processors and service providers (contractually bound to confidentiality); third-party partners for employment, contractual, statutory and business services; law enforcement and courts; and emergency services. Any cross-border transfers are carried out in line with NDPA safeguards.',
+  },
+  {
+    heading: 'Your rights',
+    body: 'You have the right to access your data, to be informed about how it is processed, to correction, to deletion in certain circumstances, to restriction of or objection to processing, to portability where applicable, and to withdraw consent. You also have the right to lodge a complaint with the Nigeria Data Protection Commission (NDPC).',
+  },
+  {
+    heading: 'Data retention',
+    body: 'We retain personal data only as long as necessary for the stated purposes and to meet legal, regulatory and contractual requirements. After that, it is securely deleted, anonymised or otherwise disposed of.',
+  },
+  {
+    heading: 'Data security and safeguards',
+    body: 'We apply technical, organisational, administrative and physical measures to protect personal data against unauthorised access, loss or theft, misuse, alteration, accidental disclosure, and destruction or damage, and we review these controls on an ongoing basis.',
+  },
+  {
+    heading: 'Accountability and governance',
+    body: 'We maintain a designated Data Protection Officer, provide periodic privacy and security training to staff, document our processing activities, carry out periodic compliance audits, and operate governance structures for privacy and risk management.',
+  },
+];
+---
+
+<BaseLayout
+  title="Privacy Notice"
+  description="How Port Harcourt Electricity Distribution Plc (PHED) collects, uses and protects your personal data, in line with the Nigeria Data Protection Act (NDPA) 2023."
+>
+  <Breadcrumbs current="Privacy Notice" />
+
+  <article class="mx-auto max-w-3xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Privacy Notice</h1>
+    <p class="mt-3 text-ink-muted">
+      {SITE.legalName} is committed to protecting your personal data. This notice explains what we collect,
+      why we process it, and the rights you have. It is aligned to the Nigeria Data Protection Act (NDPA)
+      2023.
+    </p>
+    <p class="mt-2 text-sm text-ink-faint">Effective date: {effectiveDate}</p>
+
+    <div class="mt-10 space-y-8">
+      {
+        sections.map((s, i) => (
+          <section>
+            <h2 class="text-xl font-semibold text-heading">
+              {i + 1}. {s.heading}
+            </h2>
+            <p class="mt-2 leading-relaxed text-ink-muted">{s.body}</p>
+          </section>
+        ))
+      }
+
+      <section>
+        <h2 class="text-xl font-semibold text-heading">9. Contact us</h2>
+        <p class="mt-2 leading-relaxed text-ink-muted">
+          For any questions about this notice or to exercise your data-protection rights, contact
+          our Data Protection Officer:
+        </p>
+        <div class="mt-4 rounded-xl bg-tint p-5 text-sm">
+          <p class="font-semibold text-heading">Data Protection Officer</p>
+          <p class="mt-1 text-ink-muted">Mr. Osio Oreva Samuel</p>
+          <p class="mt-1 text-ink-muted">{SITE.address}</p>
+          <p class="mt-1">
+            <a href="tel:+2347037069977" class="text-link underline-offset-2 hover:underline">
+              +234 703 706 9977
+            </a>
+          </p>
+          <p class="mt-1">
+            <a
+              href="mailto:osio.oreva@phed.com.ng"
+              class="text-link underline-offset-2 hover:underline"
+            >
+              osio.oreva@phed.com.ng
+            </a>
+          </p>
+        </div>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

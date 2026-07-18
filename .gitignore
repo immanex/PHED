@@ -1,0 +1,15 @@
+# Dependencies + build output
+node_modules/
+dist/
+.astro/
+.lighthouseci/
+
+# Secrets — only .env.example is committed
+.env
+.env.*
+!.env.example
+
+# Logs / OS noise
+*.log
+.DS_Store
+Thumbs.db

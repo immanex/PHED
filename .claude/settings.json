@@ -1,0 +1,10 @@
+{
+  "permissions": {
+    "additionalDirectories": [
+      "C:\\Users\\Emmanuel\\AppData\\Local\\Temp"
+    ],
+    "allow": [
+      "PowerShell(& \"C:\\\\Users\\\\Emmanuel\\\\AppData\\\\Local\\\\Temp\\\\extract_phed_docx.ps1\")"
+    ]
+  }
+}

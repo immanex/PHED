@@ -1,0 +1,7 @@
+# phed.com.ng robots.txt
+# The current live site has no discoverable sitemap — this fixes that (D30).
+
+User-agent: *
+Allow: /
+
+Sitemap: https://phed-redesign.pages.dev/sitemap-index.xml

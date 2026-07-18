@@ -1,0 +1,19 @@
+{
+  "state": "Cross River",
+  "zoneName": "Calabar Zone 1",
+  "zoneType": "Urban",
+  "head": {
+    "role": "Zonal Head",
+    "name": "Sample Name",
+    "phone": "09087838800"
+  },
+  "feeders": [
+    {
+      "area": "Calabar Municipal",
+      "role": "Feeder Manager",
+      "name": "Sample Manager",
+      "phone": "09087838801"
+    }
+  ],
+  "_sample": true
+}

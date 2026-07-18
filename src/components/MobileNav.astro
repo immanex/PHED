@@ -1,0 +1,73 @@
+---
+import { NAV_MAIN, QUICK_ACTIONS, SITE } from '@/lib/site';
+import Icon from './Icon.astro';
+---
+
+<button
+  id="nav-open"
+  type="button"
+  class="inline-flex size-11 items-center justify-center rounded-lg hover:bg-brand-ink/10 md:hidden"
+  aria-label="Open menu"
+  aria-haspopup="dialog"
+>
+  <Icon name="menu" class="size-6" />
+</button>
+
+<dialog id="nav-drawer" class="nav-drawer bg-surface text-ink shadow-xl" aria-label="Site menu">
+  <div class="flex h-full flex-col">
+    <div class="flex items-center justify-between border-b border-line px-4 py-3">
+      <span class="text-lg font-bold text-heading">Menu</span>
+      <button
+        id="nav-close"
+        type="button"
+        class="inline-flex size-11 items-center justify-center rounded-lg hover:bg-tint"
+        aria-label="Close menu"
+      >
+        <Icon name="close" class="size-6" />
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2 border-b border-line p-4">
+      {
+        QUICK_ACTIONS.map((a) => (
+          <a
+            href={a.href}
+            class="flex min-h-16 flex-col items-center justify-center gap-1 rounded-lg bg-tint px-2 py-3 text-center text-sm font-semibold text-link"
+            {...(a.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+          >
+            <Icon name={a.icon} class="size-5" />
+            {a.label}
+            {a.external && <span class="sr-only">(opens external service)</span>}
+          </a>
+        ))
+      }
+    </div>
+
+    <nav aria-label="Primary mobile" class="flex-1 overflow-y-auto p-2">
+      {
+        NAV_MAIN.map((item) => (
+          <a href={item.href} class="block rounded-lg px-4 py-3 font-medium hover:bg-tint">
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <p class="border-t border-line p-4 text-sm text-ink-muted">{SITE.address}</p>
+  </div>
+</dialog>
+
+<script>
+  const drawer = document.getElementById('nav-drawer') as HTMLDialogElement | null;
+  const openBtn = document.getElementById('nav-open');
+  const closeBtn = document.getElementById('nav-close');
+
+  openBtn?.addEventListener('click', () => drawer?.showModal());
+  closeBtn?.addEventListener('click', () => drawer?.close());
+
+  // Close when the backdrop is clicked or a link is followed.
+  drawer?.addEventListener('click', (e) => {
+    if (e.target === drawer) drawer.close();
+    else if (e.target instanceof Element && e.target.closest('a')) drawer.close();
+  });
+</script>

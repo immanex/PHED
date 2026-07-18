@@ -1,0 +1,107 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import ProfileCard from '@/components/ProfileCard.astro';
+import PendingChip from '@/components/PendingChip.astro';
+
+/* Merges the old Leadership (audit 4.4) and Board of Directors (audit 4.5)
+   pages. Mr. Ete Pinnick appeared on both with the bio duplicated — he is
+   listed once in the Executive team and referenced (not repeated) on the board
+   (D24). Dr. Kola Adesina's source bio was truncated mid-sentence on the live
+   site, so his full profile is marked pending rather than shipped incomplete
+   (D23). Portraits are G7 placeholders until PHED supplies photography. */
+
+const executives = [
+  {
+    name: 'Mr. Ete Pinnick',
+    role: 'Managing Director / Chief Executive Officer',
+    bio: 'Former Senior Supply Chain Director, sub-Saharan Africa at Mondelez International; previously Global Supply Chain Director at Unilever Nigeria Plc, serving on the Unilever Nigeria Board as Executive Director. Member of the Institute of Directors and the Nigerian Society of Engineers. B.Sc. Chemical Engineering, University of Lagos. His background spans manufacturing, supply-chain management and the power industry, with expertise in global sourcing, demand forecasting and talent development.',
+  },
+  {
+    name: 'Ogaga Ologe',
+    role: 'Executive Director / Chief Financial Officer',
+    bio: 'A chartered accountant (ACA, 2008) with over two decades across FMCG, manufacturing, telecoms, aviation and IT. His career began at KPMG (auditing, IFRS conversion and financial due diligence). He spent more than a decade at Cadbury Nigeria Plc as Finance Director, Finance Controller and ISC Finance Controller for West Africa, and served on the board of Cadbury Ghana Limited. B.Sc. Physics, Delta State University, with executive programmes at McKinsey & Company and the Mondelez SPARK Leadership Program.',
+  },
+  {
+    name: 'Engr. Obinna Okeke',
+    role: 'Chief Strategy Officer',
+    bio: 'Over 10 years in the electricity industry, with a doctorate in view. A trainee engineer at the Rural Electrification Agency (2012–2016), then a process and quality engineer at Skyrun Metering Services, before joining PHED as a graduate trainee. He has held roles including Minor Works Engineer, MIS Officer, Technical MIS Officer and Technical Assistant to the Project Management Office. He was part of the team that designed the Performance Improvement Plan (2019–2020) and a pioneer member of the MO-Strategy technical team. Approved by NERC as Head of Strategy and Collection Monitoring in 2022, he received the Reliability Award in 2023 and became Acting Chief Strategy Officer.',
+  },
+];
+
+const board: { name: string; role: string; bio?: string; bioPending?: boolean }[] = [
+  {
+    name: 'Engr. Olice Kemenanabo',
+    role: 'Chairman, Board of Directors',
+    bio: 'B.Eng. (Hons) Electrical Engineering, University of Port Harcourt (1984). Project Manager for Gas Turbines and Major Electrical Projects at OMPADEC (1993–1998); General Manager, Bayelsa State Electricity Board (1999–2005); Special Adviser on Power to the Bayelsa State Government (2012–2015); and Managing Director, Bayelsa Electricity Company (2012–present). A Registered Engineer (COREN, 1992), Fellow of the Nigerian Society of Engineers (2005) and Fellow of the Nigerian Institute of Electrical and Electronic Engineers (2013).',
+  },
+  {
+    name: 'Dr. Awa Ibrahim',
+    role: 'Board Member',
+    bio: 'Businessman and Chairman of Integrated Consultancy Management Accountants (ICMA) Services Limited. A board member of several companies including PHED, Oceanic Health Management, Express Portfolio Services, Prime Metro Properties, Afrocommerce (WA) and HF Schroeder (WA). B.Sc. Accounting, University of Lagos (1982); M.Sc. Finance, Ahmadu Bello University (1999); PhD Management Science, University of Ilorin. An alumnus of Harvard Business School, Strathclyde University and the ILO Institute in Turin. Fellow of the Institute of Chartered Accountants of Nigeria and Pro-Chancellor of Fountain University, Osogbo.',
+  },
+  {
+    name: 'Mr. Ayodeji Gbeleyi',
+    role: 'Board Member',
+    bio: 'Fellow of the Institute of Chartered Accountants of Nigeria and the Chartered Institute of Taxation of Nigeria. An alumnus of London Business School, Harvard Kennedy School of Government and Lagos Business School executive programmes. Over 30 years across manufacturing, FMCG, investment and commercial banking, project finance, telecoms, infrastructure and public administration. Former Board Chairman of the Federal Mortgage Bank of Nigeria and Commissioner of Finance for Lagos State (2013–2015). Currently Director-General of the Bureau of Public Enterprises (BPE), Nigeria.',
+  },
+  {
+    name: 'Ogheneruemu Dickens Sanomi',
+    role: 'Board Member',
+    bio: 'A Nigerian/British citizen and co-founder of Taleveras Group. He began his career as a staff auditor and tax-compliance officer and joined Taleveras in 2004. As CFO at Phase 3 Telecom he commercialised PHCN’s fibre-optic cable infrastructure, and he led execution of the Rivers State Open Cycle Gas Turbine generating station. He played a key role in Taleveras’ entry into 4Power Consortium (2012), serving as Vice Chairman of PHED, and led Taleveras’ acquisition of Afam Power Plc (2013). He has chaired the board of Ariria Market Energy Solutions since 2017 and is a director at EasyPay International Services Limited since 2019.',
+  },
+  {
+    name: 'Dr. (Engr) Matthew Edevbie',
+    role: 'Board Member',
+    bio: 'Over three decades in Nigeria and Africa’s power sector. Chairman of Kevtrics Nigeria Limited and of the Income Electrix/Fedco Joint Venture, and Managing Director of EasyPay International Limited, with leadership roles in 4Power Consortium and Income Electrix Ltd. An alumnus of IESE Business School (Spain), Harvard Business School and Wharton Business School, with fellowships of the Nigerian Institute of Management, the Nigerian Society of Engineers, the Nigeria Institute of Power Engineers, the Nigerian Institute of Management Consultants and the Institute of Directors.',
+  },
+  {
+    name: 'Dr. Kola Adesina',
+    role: 'Board Member',
+    bioPending: true,
+  },
+];
+---
+
+<BaseLayout
+  title="Leadership & Board"
+  description="Meet the executive team and board of directors of Port Harcourt Electricity Distribution Plc (PHED)."
+>
+  <Breadcrumbs crumbs={[{ label: 'About PHED', href: '/about' }]} current="Leadership & Board" />
+
+  <div class="mx-auto max-w-5xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Leadership &amp; Board</h1>
+    <p class="mt-4 max-w-2xl text-lg text-ink-muted">
+      The people who lead PHED — our executive management team and the board of directors that
+      governs the company.
+    </p>
+
+    {/* ── Executive team ── */}
+    <section class="mt-12">
+      <h2 class="text-2xl font-semibold text-heading">Executive team</h2>
+      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {executives.map((p) => <ProfileCard name={p.name} role={p.role} bio={p.bio} />)}
+      </div>
+    </section>
+
+    {/* ── Board of directors ── */}
+    <section id="board" class="mt-16 scroll-mt-20">
+      <h2 class="text-2xl font-semibold text-heading">Board of directors</h2>
+      <p class="mt-2 text-ink-muted">
+        Our Managing Director / CEO, Mr.&nbsp;Ete&nbsp;Pinnick, also sits on the board — see his
+        profile in the executive team above.
+      </p>
+      <div class="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          board.map((p) => (
+            <ProfileCard name={p.name} role={p.role} bio={p.bio} bioPending={p.bioPending} />
+          ))
+        }
+      </div>
+      <PendingChip
+        label="Board profiles carried from the current site; photography pending (G7)"
+        class="mt-6"
+      />
+    </section>
+  </div>
+</BaseLayout>

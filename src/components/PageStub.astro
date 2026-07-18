@@ -1,0 +1,27 @@
+---
+/** Honest under-construction page for routes whose real content lands in a
+ *  later phase — keeps the sitemap coherent with zero dead links from day one. */
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import Button from '@/components/Button.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  phase: string;
+}
+
+const { title, description, phase } = Astro.props;
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="mx-auto max-w-3xl px-4 py-16">
+    <PendingChip label={`Under construction — arrives in ${phase} of the build plan`} />
+    <h1 class="mt-4 text-3xl md:text-4xl">{title}</h1>
+    <p class="mt-4 text-lg text-ink-muted">{description}</p>
+    <slot />
+    <div class="mt-8">
+      <Button href="/" variant="outline">Back to home</Button>
+    </div>
+  </div>
+</BaseLayout>

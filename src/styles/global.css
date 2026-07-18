@@ -1,0 +1,185 @@
+@import 'tailwindcss';
+
+/*
+ * PHED design tokens — provisional palette (plan §4), verified WCAG AA in both
+ * themes (contrast ratios recorded in plan §4 decisions log).
+ *
+ * Rules:
+ *  - Components use SEMANTIC utilities only (bg-canvas, text-ink, border-line…).
+ *    Never hardcode raw hex or Tailwind's stock palette in components — the
+ *    dark theme works by swapping these variables under [data-theme='dark'].
+ *  - No `dark:` variants anywhere; theming is token-level, not utility-level.
+ *  - TODO(G7): re-derive raw values when PHED supplies official brand assets.
+ */
+
+:root {
+  color-scheme: light;
+
+  --t-canvas: #f7f8fa; /* page background */
+  --t-surface: #ffffff; /* cards, raised panels, header on dark */
+  --t-tint: #eef4fa; /* tinted info sections */
+
+  --t-ink: #1a202c; /* primary text */
+  --t-ink-muted: #4a5568; /* secondary text */
+  --t-ink-faint: #6b7a8f; /* placeholders, disabled (≥4.3:1) */
+  --t-heading: #0e2a47;
+
+  --t-link: #14406b; /* links on canvas/surface/tint */
+  --t-interactive: #14406b; /* solid button bg */
+  --t-interactive-ink: #ffffff; /* text on solid button */
+
+  --t-brand: #0e2a47; /* header/footer band */
+  --t-brand-ink: #ffffff;
+
+  --t-accent: #f5a623; /* CTAs/highlights — always with dark text */
+  --t-accent-ink: #1a202c;
+
+  --t-line: #cbd5e0; /* decorative dividers */
+  --t-line-strong: #64748b; /* interactive/form-control borders (≥3:1) */
+  --t-focus: #14406b; /* focus ring */
+
+  --t-success: #1e6e42;
+  --t-success-surface: #e6f3eb;
+  --t-danger: #b3261e;
+  --t-danger-surface: #fbeae9;
+  --t-warn-ink: #6e4502; /* pending/sample chip text */
+  --t-warn-surface: #faefdc;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --t-canvas: #0b1220;
+  --t-surface: #101b2d;
+  --t-tint: #14213a;
+
+  --t-ink: #edf2f8;
+  --t-ink-muted: #a7b4c4;
+  --t-ink-faint: #7a8798;
+  --t-heading: #edf2f8;
+
+  --t-link: #5b93c7;
+  --t-interactive: #5b93c7;
+  --t-interactive-ink: #0b1220;
+
+  --t-brand: #101b2d;
+  --t-brand-ink: #edf2f8;
+
+  --t-accent: #f5a623;
+  --t-accent-ink: #1a202c;
+
+  --t-line: #24344a;
+  --t-line-strong: #7a8ca3;
+  --t-focus: #f5a623;
+
+  --t-success: #3fb874;
+  --t-success-surface: #122b1d;
+  --t-danger: #ea6b64;
+  --t-danger-surface: #2c1614;
+  --t-warn-ink: #f5c15c;
+  --t-warn-surface: #2e2410;
+}
+
+/* Map tokens to Tailwind utilities (bg-canvas, text-ink, border-line, …).
+   `inline` makes utilities reference the underlying var directly, so values
+   switch at runtime when [data-theme] changes — no duplicated styles. */
+@theme inline {
+  --color-canvas: var(--t-canvas);
+  --color-surface: var(--t-surface);
+  --color-tint: var(--t-tint);
+  --color-ink: var(--t-ink);
+  --color-ink-muted: var(--t-ink-muted);
+  --color-ink-faint: var(--t-ink-faint);
+  --color-heading: var(--t-heading);
+  --color-link: var(--t-link);
+  --color-interactive: var(--t-interactive);
+  --color-interactive-ink: var(--t-interactive-ink);
+  --color-brand: var(--t-brand);
+  --color-brand-ink: var(--t-brand-ink);
+  --color-accent: var(--t-accent);
+  --color-accent-ink: var(--t-accent-ink);
+  --color-line: var(--t-line);
+  --color-line-strong: var(--t-line-strong);
+  --color-focus: var(--t-focus);
+  --color-success: var(--t-success);
+  --color-success-surface: var(--t-success-surface);
+  --color-danger: var(--t-danger);
+  --color-danger-surface: var(--t-danger-surface);
+  --color-warn-ink: var(--t-warn-ink);
+  --color-warn-surface: var(--t-warn-surface);
+
+  --font-sans:
+    'Public Sans Variable', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-canvas font-sans text-ink antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-semibold text-heading;
+    line-height: 1.2;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--t-focus);
+    outline-offset: 2px;
+  }
+
+  /* Numbers line up in tables and phone numbers */
+  table,
+  a[href^='tel:'] {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Theme toggle icons: sun shows in dark ("switch to light"), moon in light */
+  .theme-icon-sun {
+    display: none;
+  }
+  [data-theme='dark'] .theme-icon-sun {
+    display: block;
+  }
+  [data-theme='dark'] .theme-icon-moon {
+    display: none;
+  }
+
+  /* Mobile nav drawer (native <dialog>) */
+  dialog.nav-drawer {
+    position: fixed;
+    inset: 0 0 0 auto;
+    margin: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    width: 20rem;
+    max-width: 85vw;
+    border: none;
+  }
+  dialog.nav-drawer::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+}

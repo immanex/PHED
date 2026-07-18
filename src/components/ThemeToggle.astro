@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button
+  id="theme-toggle"
+  type="button"
+  class="inline-flex size-11 items-center justify-center rounded-lg hover:bg-brand-ink/10"
+  aria-label="Switch colour theme"
+>
+  <Icon name="sun" class="theme-icon-sun size-5" />
+  <Icon name="moon" class="theme-icon-moon size-5" />
+</button>
+
+<script>
+  const KEY = 'phed-theme';
+  const root = document.documentElement;
+  const btn = document.getElementById('theme-toggle');
+
+  function updateLabel() {
+    if (!btn) return;
+    const dark = root.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+
+  btn?.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem(KEY, next);
+    } catch {
+      /* storage unavailable (private mode) — theme still applies for this page */
+    }
+    updateLabel();
+  });
+
+  // Follow live OS theme changes unless the user has chosen manually.
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+    let stored: string | null = null;
+    try {
+      stored = localStorage.getItem(KEY);
+    } catch {
+      /* ignore */
+    }
+    if (stored !== 'light' && stored !== 'dark') {
+      root.setAttribute('data-theme', e.matches ? 'dark' : 'light');
+      updateLabel();
+    }
+  });
+
+  updateLabel();
+</script>

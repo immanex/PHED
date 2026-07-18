@@ -1,0 +1,18 @@
+# Build output + deps
+dist
+.astro
+node_modules
+.lighthouseci
+package-lock.json
+
+# Editor/agent local config
+.claude
+
+# Cloudflare plain-text config (not prettier-parseable formats)
+public/_headers
+public/_redirects
+
+# Project reference documents — not source code, keep byte-identical
+PHED_Redesign_Agent_Brief.md
+PHED_Redesign_Plan.md
+PHED_Content_Audit_extracted.txt

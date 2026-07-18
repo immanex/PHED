@@ -1,0 +1,63 @@
+---
+/** Leadership / board profile. Photo is a G7 placeholder (initials monogram)
+ *  until PHED supplies portraits. Long bios collapse behind native
+ *  <details>/<summary> so the page stays scannable and keyboard-accessible. */
+import PendingChip from './PendingChip.astro';
+
+interface Props {
+  name: string;
+  role: string;
+  /** Full bio text. Omit when the source bio is unavailable/truncated. */
+  bio?: string;
+  /** Show a "bio pending PHED" marker instead of body text (e.g. D23). */
+  bioPending?: boolean;
+}
+
+const { name, role, bio, bioPending = false } = Astro.props;
+
+/** Initials for the placeholder monogram — strip honorifics/qualifiers. */
+const initials = name
+  .replace(/\b(Mr|Mrs|Miss|Ms|Dr|Engr|Chief|Sir)\.?\b/gi, '')
+  .trim()
+  .split(/\s+/)
+  .slice(0, 2)
+  .map((w) => w[0]?.toUpperCase() ?? '')
+  .join('');
+---
+
+<article class="flex flex-col rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line">
+  <div class="flex items-center gap-4">
+    {
+      /* TODO(G7): swap the initials monogram for the official portrait when
+        PHED supplies leadership/board photography. */
+    }
+    <span
+      aria-hidden="true"
+      class="grid size-16 shrink-0 place-items-center rounded-full bg-tint text-xl font-bold text-heading"
+    >
+      {initials}
+    </span>
+    <div class="min-w-0">
+      <h3 class="text-lg font-semibold text-heading">{name}</h3>
+      <p class="text-sm text-ink-muted">{role}</p>
+    </div>
+  </div>
+
+  {
+    bioPending ? (
+      <div class="mt-4">
+        <PendingChip label="Full profile pending from PHED" />
+      </div>
+    ) : (
+      bio && (
+        <details class="group mt-4">
+          <summary class="cursor-pointer text-sm font-medium text-link underline-offset-2 hover:underline">
+            <span class="group-open:hidden">Read profile</span>
+            <span class="hidden group-open:inline">Hide profile</span>
+          </summary>
+          <p class="mt-3 text-sm leading-relaxed text-ink-muted">{bio}</p>
+        </details>
+      )
+    )
+  }
+</article>

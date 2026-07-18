@@ -1,0 +1,171 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Button from '@/components/Button.astro';
+import ValueTiles from '@/components/ValueTiles.astro';
+import PendingChip from '@/components/PendingChip.astro';
+
+/* Merges the old About Us (audit 4.2) and Our Company (audit 4.3) pages.
+   Founding-date narrative follows the Nov-1-2013 privatization account used in
+   most sources, with the 2005 EPSRA as the founding statute — flagged for PHED
+   legal review (G8/D28). The audit's "Electricity Reforms Act 2005" wording is
+   normalised to the Electric Power Sector Reform Act 2005. */
+
+const projects = [
+  'Expanding zonal offices to be closer to customers',
+  'A 24/7 call centre to address customer concerns',
+  'An online vending platform for easier bill payment',
+  'An energy-efficiency programme to help customers manage consumption',
+  'Construction of 24 feeders to strengthen supply in industrial areas',
+  'A transformer workshop at Trans-Amadi, Port Harcourt, for repairs',
+  'A Revenue Protection Unit to curb energy theft',
+  "An MD's hotline to report corruption by staff or the public",
+];
+
+const challenges = [
+  {
+    title: 'Energy theft',
+    text: 'Illegal connections and meter tampering account for a monthly revenue loss of more than ₦2.5 billion.',
+  },
+  {
+    title: 'Non-payment of bills',
+    text: 'Unpaid bills reduce the funds available to maintain and expand the network.',
+  },
+  {
+    title: 'Vandalism',
+    text: 'Damage to infrastructure disrupts supply and is costly and slow to repair.',
+  },
+];
+---
+
+<BaseLayout
+  title="About PHED"
+  description="Port Harcourt Electricity Distribution Plc (PHED) distributes electricity to over fourteen million people across Rivers, Bayelsa, Akwa Ibom and Cross River states."
+>
+  <Breadcrumbs current="About PHED" />
+
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">About PHED</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      Port Harcourt Electricity Distribution Plc is committed to improving the quality of
+      electricity supply to over fourteen million people within the four states of our franchise
+      area: Rivers, Bayelsa, Akwa Ibom and Cross River.
+    </p>
+
+    {/* ── Vision & Mission ── */}
+    <div class="mt-10 grid gap-4 md:grid-cols-2">
+      <section class="rounded-xl bg-tint p-6">
+        <h2 class="text-xl font-semibold text-heading">Our vision</h2>
+        <p class="mt-2 text-ink-muted">
+          To be the No.&nbsp;1 electricity distribution company in our chosen markets.
+        </p>
+      </section>
+      <section class="rounded-xl bg-tint p-6">
+        <h2 class="text-xl font-semibold text-heading">Our mission</h2>
+        <p class="mt-2 text-ink-muted">
+          We supply quality and reliable power safely, to our valued customers, to ignite
+          socio-economic growth, while relying on our highly innovative and motivated workforce.
+        </p>
+      </section>
+    </div>
+
+    {/* ── Core values (TRICE) ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">Our core values</h2>
+      <p class="mt-2 text-ink-muted">
+        We are TRICE in our approach. These values define our culture — who we are and how we
+        operate.
+      </p>
+      <div class="mt-6">
+        <ValueTiles />
+      </div>
+    </section>
+
+    {/* ── History & structure ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">Our company</h2>
+      <div class="mt-3 space-y-4 leading-relaxed text-ink-muted">
+        <p>
+          PHED was constituted under the Electric Power Sector Reform Act 2005, following the
+          unbundling of the Power Holding Company of Nigeria (PHCN). On 1&nbsp;November 2013 the
+          company was privatised and is managed by 4Power Consortium Limited, under a shareholding
+          structure of 40% held by the Federal Government of Nigeria and 60% by 4Power Consortium
+          Limited.
+        </p>
+        <p>
+          We are mandated by the Nigerian Electricity Regulatory Commission (NERC) to distribute
+          power across four franchise states: Rivers, Bayelsa, Cross River and Akwa Ibom. PHED is
+          staffed by about 1,300 personnel besides ancillary staff, led by the MD/CEO and supported
+          by principal staff, and works in alliance with Feedback Electricity Distribution Company
+          (FEDCO) as its technical partner.
+        </p>
+      </div>
+      <PendingChip
+        label="Founding-date and statute wording pending PHED legal review (G8/D28)"
+        class="mt-4"
+      />
+    </section>
+
+    {/* ── Current projects ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">What we're working on</h2>
+      <ul class="mt-4 grid gap-3 sm:grid-cols-2">
+        {
+          projects.map((p) => (
+            <li class="flex gap-2.5 rounded-lg bg-surface p-4 text-sm text-ink-muted shadow-sm ring-1 ring-line">
+              <span aria-hidden="true" class="mt-0.5 font-bold text-accent">
+                &rarr;
+              </span>
+              <span>{p}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ── Challenges ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">Challenges we face</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-3">
+        {
+          challenges.map((c) => (
+            <div class="rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line">
+              <h3 class="font-semibold text-heading">{c.title}</h3>
+              <p class="mt-1.5 text-sm text-ink-muted">{c.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+
+    {/* ── Customer pledge ── */}
+    <section class="mt-14 rounded-xl bg-brand p-8 text-brand-ink">
+      <h2 class="text-2xl font-semibold">Working together</h2>
+      <p class="mt-3 text-brand-ink/85">
+        We pledge to deliver world-class service — but we cannot do it without your cooperation. You
+        can help us by:
+      </p>
+      <ul class="mt-4 space-y-2 text-brand-ink/85">
+        <li class="flex gap-2.5">
+          <span aria-hidden="true" class="font-bold text-accent">&rarr;</span>
+          Paying your bill promptly.
+        </li>
+        <li class="flex gap-2.5">
+          <span aria-hidden="true" class="font-bold text-accent">&rarr;</span>
+          Reporting all acts of vandalism to the appropriate authorities.
+        </li>
+        <li class="flex gap-2.5">
+          <span aria-hidden="true" class="font-bold text-accent">&rarr;</span>
+          Saying "No!" to energy theft.
+        </li>
+      </ul>
+    </section>
+
+    {/* ── Onward links ── */}
+    <div class="mt-12 flex flex-wrap gap-3">
+      <Button href="/about/leadership" variant="primary">Leadership &amp; Board</Button>
+      <Button href="/about/reports" variant="outline">Reports &amp; statements</Button>
+      <Button href="/contact" variant="outline">Contact us</Button>
+    </div>
+  </div>
+</BaseLayout>
