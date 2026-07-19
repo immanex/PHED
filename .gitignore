@@ -23,7 +23,7 @@ PHED_Content_Audit*
 PHED_Redesign_*
 
 # Unused assets
-assets/
+/assets/
 
 # wrangler files
 .wrangler
