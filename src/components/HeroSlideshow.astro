@@ -1,0 +1,43 @@
+---
+import { Image } from 'astro:assets';
+import hero1 from '@/assets/hero/hero-1.png';
+import hero2 from '@/assets/hero/hero-2.png';
+
+/* Home-page hero background slideshow (brand assets, G7).
+   Two PHED photographs cross-fade behind the hero copy. astro:assets optimises
+   and responsively sizes the source PNGs (2+ MB each) at build time, emitting
+   width-appropriate files served from 'self' — no CSP change needed. The slides
+   are decorative background (alt=""); the hero's meaning lives in the heading
+   text overlaid on top. Enhancement/behaviour is in scripts/hero-slideshow.ts. */
+
+const slides = [
+  { src: hero1, alt: '' },
+  { src: hero2, alt: '' },
+];
+---
+
+<div class="absolute inset-0 grid overflow-hidden" data-hero-slideshow aria-hidden="true">
+  {
+    slides.map((slide, i) => (
+      <div class:list={['hero-slide', i === 0 && 'is-active']} data-hero-slide>
+        <Image
+          src={slide.src}
+          alt={slide.alt}
+          widths={[640, 960, 1280, 1600, 1920]}
+          sizes="100vw"
+          format="webp"
+          quality={72}
+          loading={i === 0 ? 'eager' : 'lazy'}
+          fetchpriority={i === 0 ? 'high' : undefined}
+          class="size-full object-cover"
+        />
+      </div>
+    ))
+  }
+</div>
+
+<script>
+  import { initHeroSlideshow } from '@/scripts/hero-slideshow';
+  const root = document.querySelector<HTMLElement>('[data-hero-slideshow]');
+  if (root) initHeroSlideshow(root);
+</script>

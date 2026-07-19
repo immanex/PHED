@@ -1,9 +1,152 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import { SITE } from '@/lib/site';
+
+/* FAQ — merged and rewritten from audit §5.2 (general FAQ) and §5.3 (FAQ on
+   MYTO). Editorial decisions:
+   - Privatization-era Q&As ("why has PHED been privatized") are trimmed to the
+     few that still help a customer; the rest were historical PR, not support.
+   - Stale legacy phone numbers (084-30345x, audit §5.2) are NOT reproduced —
+     they conflict with the canonical set and are pending reconciliation (G9).
+     We point at the live contact channels instead.
+   - Specific naira tariff figures are omitted (G1); see Tariffs & Billing.
+   Rendered as native <details> accordions — keyboard-accessible with no JS. */
+
+interface QA {
+  q: string;
+  a: string;
+}
+interface Category {
+  heading: string;
+  items: QA[];
+}
+
+const categories: Category[] = [
+  {
+    heading: 'Connections & meters',
+    items: [
+      {
+        q: 'How do I apply for a new connection?',
+        a: 'Complete Form 74, have it signed by your COREN-registered contractor, and submit it at your service centre. See our Get Connected guide for the full six-step process.',
+      },
+      {
+        q: 'What types of meter are available?',
+        a: 'Prepayment meters (pay before you use) and electronic postpaid meters, each in single-phase and three-phase. First-time metering runs through the Meter Asset Provider (MAP) scheme.',
+      },
+      {
+        q: 'Who can wire my building for connection?',
+        a: 'The contractor who wires your building must be a COREN-registered engineer or hold a wiring licence from the Federal Ministry of Power. They must sign your Form 74.',
+      },
+    ],
+  },
+  {
+    heading: 'Tariffs & service bands',
+    items: [
+      {
+        q: 'What is MYTO?',
+        a: 'The Multi-Year Tariff Order — an incentive-based model set by NERC to keep the power sector funded through a service-reflective tariff, with periodic minor reviews.',
+      },
+      {
+        q: 'What are the service bands?',
+        a: 'MYTO defines five bands by minimum daily supply: Band A (20 hours), B (16), C (12), D (8) and E (4). PHED classifies each feeder into one of these bands.',
+      },
+      {
+        q: 'How do I know my band, and can it change?',
+        a: 'Your band follows your feeder — the line serving your area. It can change if service on that feeder improves and NERC approves a review. Check your current band in the Customer Portal.',
+      },
+      {
+        q: 'Why am I paying more than a neighbour on the same band?',
+        a: 'The tariff is the same within a band, but actual supply hours can differ between feeders, so your consumption and charges may vary with real availability.',
+      },
+      {
+        q: 'Will PHED back-bill me after a tariff review?',
+        a: 'No. NERC does not permit distribution companies to back-bill. Adjustments only keep vending tariffs aligned with the current MYTO order.',
+      },
+    ],
+  },
+  {
+    heading: 'Billing & payments',
+    items: [
+      {
+        q: 'How can I pay my bill or buy prepaid units?',
+        a: 'Pay postpaid bills or buy prepaid units online through our payments portal, at a cash office, or at a designated bank branch.',
+      },
+      {
+        q: 'My tariff feels high — what can I do?',
+        a: 'The most effective step is energy efficiency: reducing consumption lowers your bill directly. Prepaid customers can monitor usage in real time while vending.',
+      },
+    ],
+  },
+  {
+    heading: 'About PHED',
+    items: [
+      {
+        q: 'Which areas does PHED cover?',
+        a: 'Our franchise covers Rivers, Bayelsa, Akwa Ibom and Cross River states, and parts of Delta State, in Nigeria’s South-South zone.',
+      },
+      {
+        q: 'Who runs PHED?',
+        a: 'PHED is managed by 4Power Consortium Limited following the 2013 privatisation, under a 40% Federal Government / 60% 4Power shareholding structure.',
+      },
+    ],
+  },
+];
 ---
 
-<PageStub
+<BaseLayout
   title="Frequently Asked Questions"
-  description="Categorised answers to common questions about PHED services, billing, connections, meters and more. Rewritten and merged from the old FAQ and privatization-era Q&As."
-  phase="Phase 3"
-/>
+  description="Answers to common questions about PHED connections, meters, service bands, tariffs, billing and payments."
+>
+  <Breadcrumbs crumbs={[{ label: 'Support Centre', href: '/support' }]} current="FAQ" />
+
+  <div class="mx-auto max-w-3xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Frequently asked questions</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      Quick answers about connections, meters, tariffs and billing. Can’t find what you need?
+      <a href="/contact" class="text-link underline underline-offset-2">Contact us</a>.
+    </p>
+
+    {
+      categories.map((cat) => (
+        <section class="mt-10">
+          <h2 class="text-xl font-semibold text-heading">{cat.heading}</h2>
+          <div class="mt-4 space-y-3">
+            {cat.items.map((item) => (
+              <details class="group rounded-xl bg-surface shadow-sm ring-1 ring-line">
+                <summary class="flex cursor-pointer items-center justify-between gap-3 rounded-xl px-5 py-4 font-medium text-heading marker:content-none hover:bg-tint">
+                  <span>{item.q}</span>
+                  <svg
+                    class="size-5 shrink-0 text-ink-muted transition-transform group-open:rotate-180"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </summary>
+                <p class="px-5 pb-4 text-ink-muted">{item.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      ))
+    }
+
+    {/* ── Still stuck ── */}
+    <section class="mt-12 rounded-xl bg-tint p-6">
+      <h2 class="text-lg font-semibold text-heading">Still have a question?</h2>
+      <p class="mt-2 text-ink-muted">
+        Reach our call centre on
+        <a href={`tel:${SITE.phones[0].tel}`} class="font-medium text-link underline"
+          >{SITE.phones[0].display}</a
+        >, or send us a message through the
+        <a href="/contact" class="text-link underline underline-offset-2">contact form</a>.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

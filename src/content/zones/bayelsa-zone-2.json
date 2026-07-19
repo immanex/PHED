@@ -1,0 +1,12 @@
+{
+  "state": "Bayelsa",
+  "zoneName": "Bayelsa Zone 2",
+  "zoneType": "Commercial",
+  "head": {
+    "role": "Commercial Desk",
+    "phone": "070022557433"
+  },
+  "feeders": [],
+  "_sample": true,
+  "dataNote": "On the current site this zone's feeder table is an exact copy of Rivers Alpha Zone 1 (audit defect D4). We have withheld it rather than publish incorrect data — verified Bayelsa Zone 2 feeders and contacts are pending from PHED (G2)."
+}

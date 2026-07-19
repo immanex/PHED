@@ -1,9 +1,110 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import Button from '@/components/Button.astro';
+import { SITE } from '@/lib/site';
+
+/* Reports & Statements — the "Our Company → Audited Statements" content split
+   out of /about per plan §1 (old→new mapping, audit §4.3).
+   Defect D13 / gap G5: on the live site every 2013–2022 statement links to the
+   same not_available.pdf, there is no 2023 entry, and the "2024" link is
+   actually a NERC-penalties resolution — not an audited statement. So NO
+   statement file is linked here; each financial year is listed with an honest
+   "available on request" status until PHED supplies the real PDFs.
+   The tender notice (audit §, PHED_POWER_BID_MAY_2026.pdf) is likewise held
+   pending confirmation it is still current (G11). */
+
+/* Financial years the live site claimed to publish (2013–2022), plus the years
+   since. None is linked until a verified file is supplied. */
+const START_YEAR = 2013;
+const END_YEAR = 2025;
+const statements = Array.from({ length: END_YEAR - START_YEAR + 1 }, (_, i) => END_YEAR - i);
 ---
 
-<PageStub
+<BaseLayout
   title="Reports & Statements"
-  description="Audited financial statements and tender notices. Currently all statements point to placeholder files — real documents are pending from PHED (G5)."
-  phase="Phase 2"
-/>
+  description="PHED audited financial statements and tender notices. Financial statements are available from PHED on request while documents are being prepared for publication."
+>
+  <Breadcrumbs crumbs={[{ label: 'About PHED', href: '/about' }]} current="Reports & Statements" />
+
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Reports & statements</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      Our audited financial statements and public tender notices. We are preparing verified
+      documents for publication here; in the meantime, statements are available from PHED on
+      request.
+    </p>
+
+    {/* ── Audited statements ── */}
+    <section class="mt-12">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-2xl font-semibold text-heading">Audited financial statements</h2>
+        <PendingChip label="Documents pending publication (G5)" />
+      </div>
+      <p class="mt-2 text-ink-muted">
+        Each financial year’s audited statement will be published here as a first-party download
+        once verified. To request a copy in the meantime, contact us and we will arrange it.
+      </p>
+      <ul
+        class="mt-6 divide-y divide-line overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-line"
+      >
+        {
+          statements.map((year) => (
+            <li class="flex items-center justify-between gap-3 px-5 py-4">
+              <span class="flex items-center gap-3">
+                <svg
+                  class="size-5 shrink-0 text-ink-faint"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+                <span class="text-ink">
+                  Audited Financial Statement <span class="tabular-nums">{year}</span>
+                </span>
+              </span>
+              <span class="text-xs font-medium text-ink-faint">Available on request</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="mt-5">
+        <Button href="/contact" variant="primary">Request a statement</Button>
+      </div>
+    </section>
+
+    {/* ── Tenders ── */}
+    <section class="mt-14">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-2xl font-semibold text-heading">Tender notices</h2>
+        <PendingChip label="Current notices pending confirmation (G11)" />
+      </div>
+      <p class="mt-3 leading-relaxed text-ink-muted">
+        Open invitations to tender and procurement notices are published here. There are no
+        confirmed open notices at this time. Registered vendors and contractors can also apply for
+        permission to construct through our vendor services.
+      </p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Button href="/support/map-vendors" variant="outline">Vendor information</Button>
+        <Button href="/support/forms" variant="outline">Vendor documents</Button>
+      </div>
+    </section>
+
+    {/* ── Contact note ── */}
+    <section class="mt-14 rounded-xl bg-tint p-6">
+      <h2 class="text-lg font-semibold text-heading">Need a specific document?</h2>
+      <p class="mt-2 text-ink-muted">
+        For financial statements, regulatory filings or procurement records not shown here, email
+        <a href={`mailto:${SITE.email}`} class="font-medium text-link underline">{SITE.email}</a> or use
+        our <a href="/contact" class="text-link underline underline-offset-2">contact form</a>.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

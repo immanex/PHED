@@ -1,4 +1,5 @@
 import { defineCollection, z } from 'astro:content';
+import { glob } from 'astro/loaders';
 
 /**
  * Zone feeder contact — one row in a zone's contact table.
@@ -16,7 +17,7 @@ const feederSchema = z.object({
 });
 
 const zones = defineCollection({
-  type: 'data',
+  loader: glob({ pattern: '**/*.json', base: './src/content/zones' }),
   schema: z.object({
     state: z.enum(['Rivers', 'Bayelsa', 'Akwa Ibom', 'Cross River']),
     zoneName: z.string().min(1),
@@ -32,13 +33,16 @@ const zones = defineCollection({
       })
       .optional(),
     feeders: z.array(feederSchema).default([]),
+    /** Zone-specific data-quality note (e.g. audit-flagged copy-paste defects
+     *  D4/D6) shown in place of an empty feeder table until PHED supplies data. */
+    dataNote: z.string().optional(),
     /** Flag content as sample/placeholder so PendingChip can be shown. */
     _sample: z.boolean().default(false),
   }),
 });
 
 const news = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/news' }),
   schema: z.object({
     title: z.string().min(1),
     date: z.coerce.date(),
@@ -51,7 +55,7 @@ const news = defineCollection({
 });
 
 const jobs = defineCollection({
-  type: 'content',
+  loader: glob({ pattern: '**/*.{md,mdx}', base: './src/content/jobs' }),
   schema: z.object({
     title: z.string().min(1),
     department: z.string().optional(),

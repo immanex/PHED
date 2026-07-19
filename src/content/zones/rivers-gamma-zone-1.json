@@ -1,0 +1,11 @@
+{
+  "state": "Rivers",
+  "zoneName": "Gamma Zone 1",
+  "zoneType": "Commercial",
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
+  "feeders": [
+    { "area": "Rumuokoro", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "Eleme", "role": "Feeder Desk", "phone": "070022557433" }
+  ],
+  "_sample": true
+}

@@ -1,9 +1,145 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import { PORTALS } from '@/lib/site';
+
+/* Support Centre hub — replaces the old "Customer Service" page that returned a
+   404 (audit §4 / broken nav item). Two groups: pages we host here, and the
+   self-service portals that live on PHED subdomains (linked, never rebuilt —
+   plan §1). */
+
+interface Card {
+  title: string;
+  href: string;
+  text: string;
+}
+
+const guides: Card[] = [
+  {
+    title: 'Get Connected',
+    href: '/support/new-connection',
+    text: 'Apply for a new electricity connection — the process, meter types and the documents you need.',
+  },
+  {
+    title: 'Tariffs & Billing',
+    href: '/support/tariffs',
+    text: 'Understand the MYTO service bands, what your band means for supply hours, and how billing works.',
+  },
+  {
+    title: 'Frequently Asked Questions',
+    href: '/support/faq',
+    text: 'Answers about connections, meters, bands, billing and PHED services.',
+  },
+  {
+    title: 'Safety',
+    href: '/support/safety',
+    text: 'What to do in an electrical emergency, and how to prevent electric shocks at home and work.',
+  },
+  {
+    title: 'Forms & Documents',
+    href: '/support/forms',
+    text: 'Download connection forms, contractor paperwork and MAP scheme documents.',
+  },
+  {
+    title: 'MAP Vendors',
+    href: '/support/map-vendors',
+    text: 'How the Meter Asset Provider scheme works and how to register for a meter.',
+  },
+];
+
+/* The portals customers most often need from a support context. */
+const portalKeys = ['payments', 'customerPortal', 'kyc', 'map', 'tid'] as const;
+const portals = portalKeys.map((k) => PORTALS[k]);
 ---
 
-<PageStub
+<BaseLayout
   title="Support Centre"
-  description="Your hub for PHED customer support — get connected, understand your tariff, report issues, download forms and find contact channels. Replaces the old Customer Service page that returned a 404."
-  phase="Phase 3"
-/>
+  description="Get connected, understand your tariff, report a fault, download forms and reach PHED customer support — all in one place."
+>
+  <Breadcrumbs current="Support Centre" />
+
+  <div class="mx-auto max-w-5xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Support Centre</h1>
+    <p class="mt-4 max-w-3xl text-lg leading-relaxed text-ink-muted">
+      Everything you need to manage your electricity supply with PHED. Browse the guides below, or
+      jump straight to one of our online services.
+    </p>
+
+    {/* ── Guides hosted here ── */}
+    <section class="mt-10">
+      <h2 class="sr-only">Support guides</h2>
+      <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          guides.map((g) => (
+            <li>
+              <a
+                href={g.href}
+                class="group flex h-full flex-col rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line transition-colors hover:ring-line-strong"
+              >
+                <h3 class="font-semibold text-heading group-hover:text-link">{g.title}</h3>
+                <p class="mt-1.5 text-sm text-ink-muted">{g.text}</p>
+                <span aria-hidden="true" class="mt-3 text-sm font-semibold text-link">
+                  Read more &rarr;
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ── Online services (external portals) ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">Online services</h2>
+      <p class="mt-2 text-ink-muted">
+        These run on our secure self-service portals. Each opens in a new tab.
+      </p>
+      <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+        {
+          portals.map((p) => (
+            <li>
+              <a
+                href={p.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex h-full items-start justify-between gap-3 rounded-xl bg-tint p-5 transition-colors hover:bg-surface hover:ring-1 hover:ring-line"
+              >
+                <span>
+                  <span class="font-semibold text-heading group-hover:text-link">{p.label}</span>
+                  <span class="mt-1 block text-sm text-ink-muted">{p.description}</span>
+                </span>
+                <Icon name="external" class="mt-1 size-4 shrink-0 text-ink-faint" />
+                <span class="sr-only">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ── Need a person ── */}
+    <section class="mt-14 rounded-xl bg-brand p-8 text-brand-ink">
+      <h2 class="text-2xl font-semibold">Still need help?</h2>
+      <p class="mt-3 text-brand-ink/85">Reach our team directly for anything not covered here.</p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <a
+          href="/contact"
+          class="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 font-semibold text-accent-ink transition-opacity hover:opacity-90"
+        >
+          Contact us
+        </a>
+        <a
+          href={PORTALS.customerPortal.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-brand-ink/40 px-4 font-semibold text-brand-ink transition-colors hover:bg-brand-ink/10"
+        >
+          Report a fault
+          <Icon name="external" class="size-4" />
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

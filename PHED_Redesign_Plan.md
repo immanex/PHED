@@ -169,18 +169,138 @@ Semantic landmarks + heading order; visible focus everywhere; 44px touch targets
 
 ## 5. Phased build plan
 
-| Phase | Scope | Done when |
-|---|---|---|
-| **0. Approvals & content intake** | You approve this plan; open questions answered; send PHED the content-gap request list (G1–G12); receive brand assets, hosting/DNS access decision | Decisions logged; asset inbox created; nothing here blocks Phase 1 except G7 (palette can proceed provisionally) |
-| **1. Foundation** | Repo + Astro scaffold; design tokens + Tailwind config; header/nav/footer/quick-actions; base templates; CI with Lighthouse budget checks; deploy pipeline to Cloudflare Pages (staging URL) | Empty-but-real site deployed; nav works on mobile; budgets enforced in CI |
-| **2. Core pages** | Home; About (merged); Leadership & Board (merged, deduped); Contact page with working form → Turnstile → email endpoint; Privacy Notice | Contact form delivers to a real inbox end-to-end; all Phase-2 audit defects closed |
-| **3. Support Centre** | `/support` hub (fixes Customer Service 404); Get Connected; Tariffs & Billing (band explainer + TODO-marked figures if G1 outstanding); merged FAQ; Safety; Forms & Documents (re-hosted files); MAP Vendors (fixes 404) | Both 404 nav items resolve; zero links to jboano.com or malformed URLs remain |
-| **4. Zones** | Zone data model (structured collection); zone finder; four state pages; data cleaned per G2/G3 decisions (verified data, or role-based contacts, or TODO-marked) | Any zone's contact reachable in ≤ 2 taps from home; no unverified PII published |
-| **5. NSC application form** | 3-step form island (all fields from audit §7.4); file upload; backend per G10; confirmation flow | A test application submits end-to-end and is received at the agreed destination |
-| **6. CMS + Media/Careers** | CMS at `/admin` (news, job listings, zone tables, notice banner); Media listing + article template (hidden if no content); Careers with openings section; 1-page editor guide | A non-developer can publish a news post and edit a feeder contact without touching code |
-| **7. Hardening & launch** | Full 301 redirect map; sitemap.xml/robots/meta/OG; accessibility audit (axe + keyboard + screen-reader pass); performance pass on throttled 3G; analytics; custom 404; defect-register sweep (Appendix A all ✅/deferred-with-reason); DNS cutover plan | Success criteria in the brief all pass; launch checklist signed off |
+Each phase below lists **every route it owns** and the "done when" gate. A phase is
+not complete until every route in its checklist is a real page (no `PageStub`) and
+its gate passes. Group labels like "About (merged)" are expanded to explicit routes
+so no page can slip through a phase boundary. Status legend: ✅ done · ⏳ in progress
+· ▫️ not started · 🔒 blocked on a content gap (Gn).
 
-Sequencing note: Phases 2–3 can proceed while PHED gathers G1–G3 data; Phase 4 publishes zones with whatever G2/G3 yields (verified data or role-based placeholders with visible TODO). Nothing waits on the blog (G4) — Media ships hidden if empty.
+| Phase | Overall gate | Status |
+|---|---|---|
+| **0. Approvals & content intake** | Decisions logged; asset inbox created | ✅ |
+| **1. Foundation** | Empty-but-real site deployed; nav works on mobile; budgets enforced in CI | ✅ |
+| **2. Core pages** | Contact form delivers to a real inbox end-to-end; all Phase-2 audit defects closed | ✅ code-complete · 🔒 live delivery on G10 config |
+| **3. Support Centre** | Both 404 nav items resolve; zero links to jboano.com or malformed URLs remain | ✅ |
+| **4. Zones** | Any zone's contact reachable in ≤ 2 taps from home; no unverified PII published | ✅ built · 🔒 real contacts on G2 |
+| **5. NSC application form** | A test application submits end-to-end and is received at the agreed destination | ✅ built · 🔒 destination on G10 |
+| **6. CMS + Media/Careers** | A non-developer can publish a news post and edit a feeder contact without touching code | ✅ built · 🔒 CMS live-switch on repo+OAuth |
+| **7. Hardening & launch** | Success criteria in the brief all pass; launch checklist signed off | ▫️ |
+
+### Phase 1 — Foundation ✅
+
+Repo + Astro scaffold; design tokens + Tailwind config; header/nav/footer/quick-actions;
+base templates; all 22 routes stubbed with `PageStub`; `_redirects` 301 map; CI with
+Lighthouse budget gates; Cloudflare Pages deploy. No public content routes — decisions
+logged in Appendix B.
+
+### Phase 2 — Core pages ⏳
+
+| Route | Old page (audit §) | Status |
+|---|---|---|
+| `/` | Home (4.1) | ✅ |
+| `/about` | About Us (4.2) + Our Company (4.3), merged | ✅ |
+| `/about/leadership` | Leadership (4.4) + Board (4.5), merged & deduped | ✅ |
+| `/about/reports` | Our Company → Audited Statements (4.3) | ✅ honest "available on request" (D13/G5) |
+| `/contact` | Contact (4.6) — form → Turnstile → email endpoint | ✅ code-complete · 🔒 credentials on G10 |
+| `/privacy-policy` | Privacy Policy (7.3) | ✅ |
+
+**Gate:** all six routes built ✅; defect sweep complete ✅. The contact pipeline is
+**fully implemented** — `functions/api/contact.ts` does server-side validation, Turnstile
+verification, and Resend email delivery; `src/scripts/contact-form.ts` handles the
+progressive-enhancement client submit with a no-JS HTML fallback. It runs in **demo mode**
+(accepts and validates, skips outbound email + Turnstile) until three env vars are set in
+the Cloudflare Pages dashboard: `FORM_TO_EMAIL`, `RESEND_API_KEY`, `TURNSTILE_SECRET_KEY`
+(+ `TURNSTILE_SITE_KEY` at build). Those values are the **only** outstanding item and they
+are PHED-supplied (**G10**), not code. See `.env.example` / README.
+
+**Phase-2 defect sweep — all closed:**
+D14 injected spam links removed · D15 gocloudmaps tracker + archive.org map removed
+(clean OpenStreetMap link) · D16 dead reCAPTCHA → Cloudflare Turnstile · D17
+traditionrolex affiliate link gone · D18/D31 broken-localhost banner dropped (G11) ·
+D19 dead `#` anchors removed · D20 "Contact us here" → `/contact` · D24 Pinnick profile
+appears once, board section cross-references it · D25 typos absent from source ·
+D26 right-click blocker gone · D28 founding-date/statute carries a visible legal-review
+`PendingChip`. D23 (Adesina bio) TODO-marked pending PHED; D13 (statements) handled on
+`/about/reports` per P2-1.
+
+### Phase 3 — Support Centre ✅
+
+| Route | Old page (audit §) | Status |
+|---|---|---|
+| `/support` | Customer Service (404) → hub | ✅ fixes 404 |
+| `/support/new-connection` | Service Information (5.1) | ✅ |
+| `/support/tariffs` | FAQ on MYTO (5.3) + Service Info tariff note | ✅ bands only; figures 🔒 G1 |
+| `/support/faq` | FAQ (5.2) + MYTO FAQ (5.3), merged | ✅ |
+| `/support/safety` | Safety (5.4) | ✅ brochure 🔒 G11 re-host |
+| `/support/forms` | Customer Forms (5.5) | ✅ files 🔒 G11 re-host |
+| `/support/map-vendors` | MAP Vendors (404) → rebuilt | ✅ fixes 404 |
+
+**Gate:** ✅ both 404s resolve; no jboano.com or malformed URLs in built output. Note
+`/support/new-connection/apply` (NSC form) is **Phase 5**, not Phase 3.
+
+### Phase 4 — Zones ✅ built · 🔒 real contacts on G2
+
+| Route | Old page (audit §) | Status |
+|---|---|---|
+| `/zones` | Zone finder (state selector) | ✅ built |
+| `/zones/rivers` | Rivers (6.1) — "Ogbonna testing" row (D5) dropped | ✅ built · 🔒 G2 numbers |
+| `/zones/bayelsa` | Bayelsa (6.2) — Zone 2 copied Rivers data (D4) | ✅ built · Zone 2 withheld w/ note · 🔒 G2 |
+| `/zones/akwa-ibom` | Akwa Ibom (6.3) — Eket looks like Cross River data (D6) | ✅ built · Eket withheld w/ note · 🔒 G2 |
+| `/zones/cross-river` | Cross River (6.4) | ✅ built · 🔒 G2 numbers |
+
+**Built:** the zone finder (`/zones`) is a state selector — Home → pick state → zone cards,
+the ≤2-tap goal. Each state page renders from the typed `zones` content collection via a
+single shared template (`ZoneStatePage.astro`), so the copy-paste defect class (D4/D6) is
+structurally impossible to reintroduce. 14 zone data files carry the audit's real zone/feeder
+**names** (safe structural facts) with **role-based** contact lines (Commercial Desk / Feeder
+Desk → call centre) instead of staff names + personal mobiles — the G3 PII decision. Every
+zone is `_sample: true`, driving a visible "contacts pending PHED confirmation (G2/G3)"
+banner. The two known-bad zones (Bayelsa Zone 2, Akwa-Ibom Eket) ship with **empty feeder
+tables and an explicit defect note** rather than the copied data.
+
+**Gate:** open on **G2** (verified per-zone/feeder phone numbers) and confirmation of the
+G3 role-based approach. When PHED supplies clean data it's a **data-only drop-in** — edit the
+JSON files, flip `_sample`, no template work. See Appendix E.
+
+### Phase 5 — NSC application form ▫️
+
+| Route | Old page (audit §) | Status |
+|---|---|---|
+| `/support/new-connection/apply` | NSC Application (7.4) | ▫️ 🔒 G10 |
+
+3-step form island (all fields from audit §7.4); file upload; backend per G10; confirmation flow.
+
+### Phase 6 — CMS + Media/Careers ✅
+
+| Route | Old page (audit §) | Status |
+|---|---|---|
+| `/media` | Media/Blog (7.1) | ✅ built · 🔒 G4 (nav + section hidden until a post is published) |
+| `/careers` | Careers (7.2) | ✅ built · 🔒 G6 (trainee-link URL pending) |
+| `/admin` | (new) git-based CMS | ✅ staged · 🔒 live-switch on repo+OAuth |
+
+CMS at `/admin` (Sveltia — news, job listings, zone tables, notice banner) staged with a
+`/admin/*`-scoped CSP, inert until a GitHub repo + OAuth app are wired (`HANDOVER_cms.md`);
+Media listing + token-styled article template (hidden until real content, G4); Careers
+with openings section + honest empty state + external trainee link (G6). Build details in
+`PHASE6_PLAN.md`.
+
+### Phase 7 — Hardening & launch ▫️
+
+| Route | Item | Status |
+|---|---|---|
+| `/404` | Custom not-found page (links to hub pages + search) | ▫️ |
+| — | `sitemap.xml` / `robots.txt` / meta / OG (D30) | ▫️ |
+| — | Accessibility audit (axe + keyboard + screen-reader) | ▫️ |
+| — | Performance pass on throttled 3G | ▫️ |
+| — | Analytics (Cloudflare Web Analytics) | ▫️ |
+| — | Defect-register sweep (Appendix A all ✅ / deferred-with-reason) | ▫️ |
+| — | Full 301 redirect verification + DNS cutover plan | ▫️ |
+
+Sequencing note: Phases 1–4 are built. Phase 4 ships zones with role-based placeholder
+contacts behind a visible pending banner; verified data (G2) drops into the JSON files with
+no template change. Next build phase is 5 (NSC application form), which reuses the Phase-2
+form pipeline and is gated on G10 (destination). Nothing waits on the blog (G4) — Media
+ships hidden if empty.
 
 ---
 
@@ -239,7 +359,7 @@ Every issue the audit flags, with its disposition. This table is the tracking sh
 
 ---
 
-*Next step: your go-ahead (with answers to §6), then Phase 1 begins.*
+*Progress: Phases 1, 2 and 3 are code-complete. Phase 2's contact form is fully built and awaits only PHED's Cloudflare env credentials (G10) to go live — a dashboard config step, not development. Next build phase is 4 (Zones), blocked on verified zone data (G2/G3).*
 
 ---
 
@@ -259,3 +379,57 @@ Decisions made during Phase 1 (Foundation) implementation, 18 July 2026.
 | P1-8 | **301 redirect map** covers all old URLs from the audit including the misspelled `/awkaibom` slug. | Plan §1 requirement: every old URL 301-redirects to its successor. Cloudflare Pages `_redirects` file handles this at the edge. |
 | P1-9 | **Lighthouse CI gates** set at Performance ≥ 90, Accessibility ≥ 95 as hard errors. Best Practices and SEO are warnings at ≥ 90. | Per plan §3 performance budget. Hard gates prevent regressions; warnings surface issues without blocking deploys. |
 | P1-10 | **Dependabot** configured for weekly npm updates. | Keeps dependencies current without manual effort — relevant given the current site's history of unmaintained WordPress plugins. |
+
+---
+
+## Appendix C — Phase 2 decisions log
+
+Decisions made during Phase 2 (Core pages). Routes: `/`, `/about`, `/about/leadership`,
+`/about/reports`, `/contact`, `/privacy-policy`.
+
+| # | Decision | Rationale |
+|---|---|---|
+| P2-1 | **`/about/reports` ships an honest "available on request" list**, not download links. Financial years 2013–2025 are listed with no file attached. | Defect D13 / gap G5: every live 2013–2022 link is `not_available.pdf`, there is no 2023 entry, and the "2024" link is a NERC-penalties resolution, not a statement. Linking any of them would reproduce a defect. Real PDFs get wired in when G5 is supplied. |
+| P2-2 | **Tender notices on `/about/reports` state "no confirmed open notices"** rather than linking `PHED_POWER_BID_MAY_2026.pdf`. | G11: that PDF's currency is unconfirmed; a May-2026 tender may already be closed. Links to vendor info/documents given instead. |
+| P2-3 | **`/about` founding narrative uses 1 Nov 2013 privatisation + EPSRA 2005** as statute, with a visible legal-review `PendingChip`. | Q9 / D28 / G8: sources conflict (31 Mar 2005 vs 1 Nov 2013; "Electricity Reforms Act" vs EPSRA). Drafted per the answer to Q9; flagged, not asserted. |
+| P2-4 | **Contact pipeline fully implemented; runs in demo mode until PHED sets env credentials.** The Pages Function validates server-side, verifies Turnstile, and sends via Resend; it only skips outbound email/Turnstile when their secrets are unset (logged in deploy output). | G10 unanswered — the destination inbox and API keys are PHED's to provide, not code. Chose demo-mode fallback over a hard failure so the form is fully demonstrable pre-handover; flipping to live is a dashboard config change, no redeploy of logic. |
+| P2-6 | **Resend chosen as the transactional email provider**, using its shared `onboarding@resend.dev` sender until PHED verifies their own domain; `reply_to` set to the submitter so staff can reply directly. | Matches plan §3 (Brevo/Resend/SES pending G10). Domain verification is a later, non-blocking step. |
+| P2-5 | **Leadership + Board merged on `/about/leadership`; Pinnick profile appears once.** | Defect D24: the live site duplicates the Pinnick bio across Leadership and Board pages. Kola Adesina's truncated bio (D23) is TODO-marked pending PHED. |
+
+**Phase 2 is code-complete.** All six routes are built (no stubs), the defect sweep is
+done (see §5 Phase 2), and the contact pipeline is fully implemented. The one remaining
+action is operational, not development: PHED sets `FORM_TO_EMAIL`, `RESEND_API_KEY`, and
+`TURNSTILE_SECRET_KEY`/`TURNSTILE_SITE_KEY` in the Cloudflare Pages dashboard (**G10**),
+after which delivery is live with no code change. Verify end-to-end with a test submission
+once those are set.
+
+---
+
+## Appendix D — Phase 3 decisions log
+
+Decisions made during Phase 3 (Support Centre). Routes: `/support`,
+`/support/new-connection`, `/support/tariffs`, `/support/faq`, `/support/safety`,
+`/support/forms`, `/support/map-vendors`.
+
+| # | Decision | Rationale |
+|---|---|---|
+| P3-1 | **No naira tariff figures published on `/support/tariffs`.** Band A–E service-hour definitions ship; rates route to the Customer Portal + NERC. | Gap G1 / defect D10: the only figures in the audit (₦55.02 / ₦64.82, MYTO 2020) are years stale in 2026. Answer to Q2: ship band definitions with a "rates pending confirmation" marker. |
+| P3-2 | **Zero jboano.com or malformed-`%` URLs emitted.** Documents on `/support/forms` and the Policies Brochure on `/support/safety` render as non-link pending rows until re-hosted first-party. | Defects D11/D12, gap G11: source files live on the third-party phedcrm.jboano.com domain or use broken percent-encoding. A pending row is a `<div>`, never an `<a>`, so no dead link ships. Verified against built `dist/`. |
+| P3-3 | **FAQ merged from audit §5.2 + §5.3, rewritten to present tense, grouped into four categories** as keyboard-accessible `<details>` accordions (no JS). | Plan §1: the old FAQ is mostly 2013 privatisation-era PR. Condensed; typos ("Dalta"/"Cross Rivers") fixed. |
+| P3-4 | **Legacy 084-30345x phone numbers NOT reproduced** anywhere in Support; canonical set from `site.ts` used throughout. | Defect D22 / gap G9: the old FAQ numbers conflict with the 0700/090 canonical set. Single source of truth site-wide. |
+| P3-5 | **`/support/new-connection/apply` left as a Phase-5 stub.** | It is the NSC application form, owned by Phase 5 — not Support Centre content. Get Connected links to it as "Apply online". |
+
+## Appendix E — Phase 4 decisions log
+
+Decisions made during Phase 4 (Zones). Routes: `/zones`, `/zones/rivers`,
+`/zones/bayelsa`, `/zones/akwa-ibom`, `/zones/cross-river`. Data: 14 JSON files in
+`src/content/zones/`.
+
+| # | Decision | Rationale |
+|---|---|---|
+| P4-1 | **Built now with clearly-flagged sample data** rather than waiting for G2. Real zone/feeder *names* (safe structural facts from audit §6) ship; contacts are placeholders behind a visible pending banner; every file is `_sample: true`. | User decision this session. Lets the full zone experience be demonstrated and reviewed pre-handover; verified data is a JSON-only drop-in with zero template work. |
+| P4-2 | **Role-based contact lines, not personal PII** — "Commercial Desk" / "Feeder Desk" pointing at the 0700 call centre, instead of the staff names + personal mobiles the old site published. | User decision this session; closes defect **D9** / gap **G3**. Verified no audit personal names (Boma Ofor, Blessing Ogbe, etc.) appear in built `dist/`. |
+| P4-3 | **Single shared template** (`ZoneStatePage.astro`) renders every state from the typed `zones` collection; the four state pages are 4-line wrappers. | Makes the copy-paste defect class (D4/D6) structurally impossible to reintroduce — there is one table renderer, not six hand-maintained tables. |
+| P4-4 | **Bayelsa Zone 2 (D4) and Akwa-Ibom Eket (D6) ship with empty feeder tables + an explicit `dataNote`** explaining the withheld copied data, instead of carrying the erroneous rows or silently omitting the zones. | Honest placeholder principle: the zone exists so we show it, but we say plainly why its table is empty and that verified data is pending (G2). New optional `dataNote` schema field drives the message. |
+| P4-5 | **"Ogbonna testing" feeder row (D5) dropped** from Rivers Gamma Zone 2; test/placeholder data not reproduced. | Audit §6.1 flagged it as production test data. |
+| P4-6 | **Migrated all content collections to the Astro 7 content-layer `glob()` loader.** The legacy `type: 'data' / 'content'` config produced empty collections (zones rendered 0 rows) — caught during build verification, not just on green exit. | Astro 7 removed implicit auto-globbing; collections need an explicit `loader`. Applied to `zones`, `news`, `jobs`. Lesson: an empty collection is a *warning*, not a build failure — always verify rendered output, not just exit code. |

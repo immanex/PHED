@@ -1,0 +1,11 @@
+{
+  "state": "Akwa Ibom",
+  "zoneName": "Uyo Zone",
+  "zoneType": "Commercial",
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
+  "feeders": [
+    { "area": "Uyo Metropolis", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "Itam / Etoi", "role": "Feeder Desk", "phone": "070022557433" }
+  ],
+  "_sample": true
+}

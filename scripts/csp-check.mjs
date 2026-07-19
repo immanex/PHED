@@ -11,12 +11,25 @@
  * Requires: a successful `npm run build` first (reads dist/index.html).
  */
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { resolve } from 'node:path';
+import { resolve, join } from 'node:path';
 
-const DIST_HTML = resolve('dist', 'index.html');
+const DIST_DIR = resolve('dist');
 const HEADERS_FILE = resolve('public', '_headers');
+
+// Recursively collect every built .html file. The CSP applies site-wide, so a
+// hash used on any page must be present in _headers — not just index.html
+// (e.g. the contact page carries a form script the home page doesn't).
+function findHtmlFiles(dir) {
+  const out = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...findHtmlFiles(full));
+    else if (entry.name.endsWith('.html')) out.push(full);
+  }
+  return out;
+}
 
 // Extra hosts allowed in script-src beyond 'self' and the inline-script hashes.
 // Cloudflare Turnstile (contact/NSC form anti-spam) loads its widget script
@@ -25,13 +38,20 @@ const HEADERS_FILE = resolve('public', '_headers');
 // live directly in public/_headers (this script only manages script-src).
 const EXTRA_SCRIPT_SRC = ['https://challenges.cloudflare.com'];
 
-// Extract inline <script> content from the built HTML.
+// Extract inline <script> content from the built HTML. This must match *every*
+// inline script the browser will execute under the CSP — both the bare
+// `is:inline` theme script AND the `<script type="module">` blocks Astro emits
+// when it inlines a small hoisted script (theme toggle, mobile nav, notice
+// dismissal, hero slideshow). Any <script> WITHOUT a `src` is inline; external
+// files (src=…) are covered by `script-src 'self'` and must be skipped, so we
+// use a negative lookahead on `src=`.
 function extractInlineScripts(html) {
-  const re = /<script>([\s\S]*?)<\/script>/g;
+  const re = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
   const scripts = [];
   let m;
   while ((m = re.exec(html)) !== null) {
-    scripts.push(m[1]);
+    const body = m[1];
+    if (body.trim() !== '') scripts.push(body);
   }
   return scripts;
 }
@@ -43,22 +63,34 @@ function sha256(content) {
 function run() {
   const update = process.argv.includes('--update');
 
-  let html;
+  let htmlFiles;
   try {
-    html = readFileSync(DIST_HTML, 'utf8');
+    htmlFiles = findHtmlFiles(DIST_DIR);
   } catch {
-    console.error(`❌  Cannot read ${DIST_HTML} — run 'npm run build' first.`);
+    console.error(`❌  Cannot read ${DIST_DIR} — run 'npm run build' first.`);
+    process.exit(1);
+  }
+  if (htmlFiles.length === 0) {
+    console.error(`❌  No .html files under ${DIST_DIR} — run 'npm run build' first.`);
     process.exit(1);
   }
 
-  const scripts = extractInlineScripts(html);
-  if (scripts.length === 0) {
+  // Collect the distinct set of inline scripts across every page.
+  const uniqueScripts = new Set();
+  for (const file of htmlFiles) {
+    for (const s of extractInlineScripts(readFileSync(file, 'utf8'))) {
+      uniqueScripts.add(s);
+    }
+  }
+  if (uniqueScripts.size === 0) {
     console.log('ℹ️  No inline <script> found in built HTML — nothing to hash.');
     process.exit(0);
   }
 
-  const hashes = scripts.map((s) => `'sha256-${sha256(s)}'`);
-  console.log(`Found ${hashes.length} inline script(s):`);
+  const hashes = [...uniqueScripts].map((s) => `'sha256-${sha256(s)}'`).sort();
+  console.log(
+    `Scanned ${htmlFiles.length} page(s); found ${hashes.length} distinct inline script(s):`,
+  );
   hashes.forEach((h) => console.log(`  ${h}`));
 
   let headers;

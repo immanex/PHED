@@ -1,0 +1,11 @@
+{
+  "state": "Akwa Ibom",
+  "zoneName": "Ikot Ekpene Zone",
+  "zoneType": "Commercial",
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
+  "feeders": [
+    { "area": "Ikot Ekpene Township", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "Abak", "role": "Feeder Desk", "phone": "070022557433" }
+  ],
+  "_sample": true
+}

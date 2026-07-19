@@ -1,9 +1,119 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import Icon from '@/components/Icon.astro';
+import { getPublishedJobs } from '@/lib/content';
+import { CAREERS_TRAINEE_FORM, SITE } from '@/lib/site';
+
+/* Careers (audit §7.2, gap G6). Lists published job openings from the `jobs`
+   collection with an honest empty state (none exist today — the one file is a
+   `_sample` shipped unpublished). The external graduate-trainee application link
+   stands regardless of open listings; its URL is pending PHED confirmation
+   (see CAREERS_TRAINEE_FORM in site.ts). */
+
+const jobs = await getPublishedJobs();
+
+const dateFmt = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
 ---
 
-<PageStub
+<BaseLayout
   title="Careers"
-  description="Current job openings, the PHED trainee scheme and career opportunities. No job listings exist on the current site — openings section will be CMS-editable with an honest empty state."
-  phase="Phase 6"
-/>
+  description="Job openings and the graduate trainee scheme at Port Harcourt Electricity Distribution Plc (PHED)."
+>
+  <Breadcrumbs current="Careers" />
+
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Careers at PHED</h1>
+    <p class="mt-4 max-w-2xl text-lg text-ink-muted">
+      Help power over fourteen million people across Rivers, Bayelsa, Akwa Ibom and Cross River
+      states. We list current openings here and run a graduate trainee scheme for recent graduates.
+    </p>
+
+    <section class="mt-10" aria-labelledby="openings-heading">
+      <h2 id="openings-heading" class="text-2xl">Current openings</h2>
+
+      {
+        jobs.length === 0 ? (
+          <div class="mt-5 rounded-xl border border-line bg-surface p-8 text-center ring-1 ring-line">
+            <p class="text-lg font-semibold text-heading">No open positions right now</p>
+            <p class="mx-auto mt-2 max-w-md text-ink-muted">
+              We're not advertising any roles at the moment. New openings are posted here when they
+              become available — check back or follow PHED on social media.
+            </p>
+          </div>
+        ) : (
+          <ul class="mt-5 space-y-4">
+            {jobs.map((job) => (
+              <li class="rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line">
+                <div class="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <h3 class="text-lg font-semibold text-heading">{job.data.title}</h3>
+                    <p class="mt-1 text-sm text-ink-muted">
+                      {job.data.department && <span>{job.data.department} · </span>}
+                      {job.data.location}
+                    </p>
+                  </div>
+                  {job.data._sample && <PendingChip />}
+                </div>
+                {job.data.closingDate && (
+                  <p class="mt-3 text-sm text-ink-faint">
+                    Closing date:{' '}
+                    <time datetime={job.data.closingDate.toISOString()}>
+                      {dateFmt.format(job.data.closingDate)}
+                    </time>
+                  </p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </section>
+
+    {
+      CAREERS_TRAINEE_FORM.active && (
+        <section class="mt-10 rounded-xl bg-tint p-6" aria-labelledby="trainee-heading">
+          <h2 id="trainee-heading" class="text-xl">
+            Graduate Trainee Scheme
+          </h2>
+          <p class="mt-2 max-w-2xl text-ink-muted">
+            Recent graduates can apply to our trainee programme to build a career in electricity
+            distribution. Applications are handled through an external form.
+          </p>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <a
+              href={CAREERS_TRAINEE_FORM.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex min-h-11 items-center gap-2 rounded-lg bg-interactive px-4 font-semibold text-interactive-ink hover:opacity-90"
+            >
+              {CAREERS_TRAINEE_FORM.label}
+              <Icon name="external" class="size-4" />
+              <span class="sr-only">(opens in a new tab)</span>
+            </a>
+            {CAREERS_TRAINEE_FORM.pending && (
+              <PendingChip label="Application link pending PHED confirmation (G6)" />
+            )}
+          </div>
+        </section>
+      )
+    }
+
+    <section class="mt-10 border-t border-line pt-6">
+      <p class="text-ink-muted">
+        Questions about working at PHED? <a
+          href="/contact"
+          class="font-medium text-link underline-offset-2 hover:underline">Contact us</a
+        > or email <a
+          href={`mailto:${SITE.email}`}
+          class="font-medium text-link underline-offset-2 hover:underline">{SITE.email}</a
+        >.
+      </p>
+    </section>
+  </div>
+</BaseLayout>

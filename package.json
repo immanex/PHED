@@ -20,10 +20,10 @@
     "lhci": "lhci autorun"
   },
   "dependencies": {
-    "@astrojs/sitemap": "^3.4.0",
+    "@astrojs/sitemap": "^3.7.3",
     "@fontsource-variable/public-sans": "^5.2.0",
     "@tailwindcss/vite": "^4.1.0",
-    "astro": "^5.12.0",
+    "astro": "^7.1.1",
     "tailwindcss": "^4.1.0"
   },
   "devDependencies": {

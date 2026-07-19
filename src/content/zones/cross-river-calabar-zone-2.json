@@ -1,0 +1,11 @@
+{
+  "state": "Cross River",
+  "zoneName": "Calabar Zone 2 (North)",
+  "zoneType": "Urban",
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
+  "feeders": [
+    { "area": "Calabar South", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "Akpabuyo", "role": "Feeder Desk", "phone": "070022557433" }
+  ],
+  "_sample": true
+}

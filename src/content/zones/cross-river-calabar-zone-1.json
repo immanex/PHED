@@ -1,19 +1,11 @@
 {
   "state": "Cross River",
-  "zoneName": "Calabar Zone 1",
+  "zoneName": "Calabar Zone 1 (Municipal)",
   "zoneType": "Urban",
-  "head": {
-    "role": "Zonal Head",
-    "name": "Sample Name",
-    "phone": "09087838800"
-  },
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
   "feeders": [
-    {
-      "area": "Calabar Municipal",
-      "role": "Feeder Manager",
-      "name": "Sample Manager",
-      "phone": "09087838801"
-    }
+    { "area": "Calabar Municipal", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "Marian / State Housing", "role": "Feeder Desk", "phone": "070022557433" }
   ],
   "_sample": true
 }

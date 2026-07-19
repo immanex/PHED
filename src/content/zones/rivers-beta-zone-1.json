@@ -1,0 +1,11 @@
+{
+  "state": "Rivers",
+  "zoneName": "Beta Zone 1",
+  "zoneType": "Commercial",
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
+  "feeders": [
+    { "area": "Diobu / Mile 1", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "Mile 3", "role": "Feeder Desk", "phone": "070022557433" }
+  ],
+  "_sample": true
+}

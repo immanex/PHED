@@ -1,9 +1,114 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Button from '@/components/Button.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import { PORTALS } from '@/lib/site';
+
+/* MAP Vendors — replaces the old MAP Vendors page that returned a 404 (audit §4
+   / broken nav item). Explains the Meter Asset Provider scheme and routes
+   customers to the live map.phed.com.ng portal. The accredited-vendor list is
+   not published verbatim: the source is unverified and vendor accreditation
+   changes over time, so it's marked pending PHED confirmation rather than
+   shipping a possibly stale roster. */
+
+const steps = [
+  {
+    title: 'Register your interest',
+    text: 'Apply through the MAP portal with your account or property details. PHED matches you to an accredited Meter Asset Provider serving your area.',
+  },
+  {
+    title: 'Pay the metering fee',
+    text: 'Pay the approved fee for your meter type — single-phase or three-phase — through an authorised channel. Keep your receipt.',
+  },
+  {
+    title: 'Installation',
+    text: 'The provider schedules installation. Our technical team supports commissioning so your meter is ready to vend or bill.',
+  },
+];
 ---
 
-<PageStub
-  title="MAP Vendors"
-  description="Information about the Meter Asset Provider (MAP) scheme, accredited vendors and how to register for a meter. Replaces the old MAP Vendors page that returned a 404."
-  phase="Phase 3"
-/>
+<BaseLayout
+  title="MAP Vendors — Get a Meter"
+  description="How the Meter Asset Provider (MAP) scheme works, and how to register for a prepaid or postpaid meter with PHED."
+>
+  <Breadcrumbs crumbs={[{ label: 'Support Centre', href: '/support' }]} current="MAP Vendors" />
+
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">MAP vendors</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      The Meter Asset Provider (MAP) scheme is how customers get metered. Accredited providers
+      supply and install meters under NERC regulation, so you can move off estimated billing and
+      onto accurate, metered supply.
+    </p>
+
+    {/* ── What is MAP ── */}
+    <section class="mt-12">
+      <h2 class="text-2xl font-semibold text-heading">What is the MAP scheme?</h2>
+      <div class="mt-3 space-y-4 leading-relaxed text-ink-muted">
+        <p>
+          Meter Asset Providers are firms accredited by NERC to finance, supply and install
+          electricity meters. The scheme was introduced to close the metering gap quickly, so more
+          customers are billed for what they actually consume rather than by estimate.
+        </p>
+        <p>
+          PHED works with accredited providers across our franchise states. Once you register, you
+          are matched to a provider covering your area.
+        </p>
+      </div>
+    </section>
+
+    {/* ── How to register ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">How to get a meter</h2>
+      <ol class="mt-6 space-y-4">
+        {
+          steps.map((s, i) => (
+            <li class="flex gap-4 rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line">
+              <span
+                aria-hidden="true"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-interactive font-bold text-interactive-ink"
+              >
+                {i + 1}
+              </span>
+              <div>
+                <h3 class="font-semibold text-heading">{s.title}</h3>
+                <p class="mt-1 text-sm text-ink-muted">{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="mt-6">
+        <Button href={PORTALS.map.href} variant="primary" external>Register for a meter</Button>
+      </div>
+    </section>
+
+    {/* ── Accredited vendors (pending) ── */}
+    <section class="mt-14 rounded-xl border border-line-strong bg-tint p-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-2xl font-semibold text-heading">Accredited vendors</h2>
+        <PendingChip label="Vendor list pending PHED confirmation" />
+      </div>
+      <p class="mt-3 leading-relaxed text-ink-muted">
+        The current list of accredited Meter Asset Providers for PHED’s franchise area will be
+        published here once confirmed. In the meantime, register through the MAP portal and PHED
+        will assign an accredited provider for your location — this protects you from unaccredited
+        operators.
+      </p>
+    </section>
+
+    {/* ── For vendors ── */}
+    <section class="mt-8">
+      <h2 class="text-xl font-semibold text-heading">Are you a vendor or contractor?</h2>
+      <p class="mt-2 text-ink-muted">
+        Registered vendors can apply for permission to construct, and find bid and specification
+        documents in our forms library.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <Button href={PORTALS.ptc.href} variant="outline" external>Permit to Construct</Button>
+        <Button href="/support/forms" variant="outline">MAP documents</Button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

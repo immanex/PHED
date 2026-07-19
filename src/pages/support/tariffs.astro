@@ -1,9 +1,124 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import Button from '@/components/Button.astro';
+import { PORTALS } from '@/lib/site';
+
+/* Tariffs & Billing — from audit §5.3 (FAQ on MYTO). Content-accuracy gate G1:
+   the source figures (₦/kWh, cost-reflective rates) are from MYTO 2020 and are
+   years out of date, so NO naira amounts are published here as current. We ship
+   the band → service-hours structure (stable regulatory framework) and defer
+   every rate to PHED confirmation with a visible pending marker. */
+
+const bands = [
+  { band: 'A', hours: 'Minimum 20 hours/day' },
+  { band: 'B', hours: 'Minimum 16 hours/day' },
+  { band: 'C', hours: 'Minimum 12 hours/day' },
+  { band: 'D', hours: 'Minimum 8 hours/day' },
+  { band: 'E', hours: 'Minimum 4 hours/day' },
+];
 ---
 
-<PageStub
+<BaseLayout
   title="Tariffs & Billing"
-  description="Electricity tariff bands (A–E), service-hour commitments and current rates. All tariff figures are pending PHED confirmation (G1) — 2020 numbers will not ship as current."
-  phase="Phase 3"
-/>
+  description="How PHED tariffs work under the Multi-Year Tariff Order (MYTO): the service bands, what your band means for supply hours, and how billing is calculated."
+>
+  <Breadcrumbs
+    crumbs={[{ label: 'Support Centre', href: '/support' }]}
+    current="Tariffs & Billing"
+  />
+
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Tariffs & billing</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      PHED tariffs are set under the Multi-Year Tariff Order (MYTO), the regulation model designed
+      by the Nigerian Electricity Regulatory Commission (NERC). The goal is a service-reflective
+      tariff — you pay in line with the level of supply your feeder receives.
+    </p>
+
+    {/* ── Bands ── */}
+    <section class="mt-12">
+      <h2 class="text-2xl font-semibold text-heading">Service bands</h2>
+      <p class="mt-2 text-ink-muted">
+        MYTO divides customers into five bands by the minimum hours of supply committed to their
+        feeder. PHED classifies each feeder — the line that distributes power to your area — into
+        one of these bands.
+      </p>
+      <div class="mt-6 overflow-hidden rounded-xl ring-1 ring-line">
+        <table class="w-full text-left">
+          <caption class="sr-only">PHED service bands and their minimum daily supply hours</caption>
+          <thead>
+            <tr class="bg-brand text-brand-ink">
+              <th scope="col" class="px-5 py-3 font-semibold">Band</th>
+              <th scope="col" class="px-5 py-3 font-semibold">Minimum supply commitment</th>
+            </tr>
+          </thead>
+          <tbody>
+            {
+              bands.map((b, i) => (
+                <tr class={i % 2 === 1 ? 'bg-tint' : 'bg-surface'}>
+                  <th
+                    scope="row"
+                    class="px-5 py-3 text-lg font-bold text-heading"
+                  >{`Band ${b.band}`}</th>
+                  <td class="px-5 py-3 text-ink-muted">{b.hours}</td>
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+      <p class="mt-3 text-sm text-ink-faint">
+        Bands are set by feeder location relative to the infrastructure PHED is working to improve.
+        Your band can change if service on your feeder improves and NERC approves a review.
+      </p>
+    </section>
+
+    {/* ── Rates (pending G1) ── */}
+    <section class="mt-14 rounded-xl border border-line-strong bg-tint p-6">
+      <div class="flex flex-wrap items-center gap-3">
+        <h2 class="text-2xl font-semibold text-heading">Current rates</h2>
+        <PendingChip label="Rates pending PHED confirmation (G1)" />
+      </div>
+      <p class="mt-3 leading-relaxed text-ink-muted">
+        The exact naira-per-kWh rate for each band is reviewed periodically by NERC. Rather than
+        publish out-of-date figures, we link you to the live source and your account, which always
+        show the rate in force today.
+      </p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Button href={PORTALS.customerPortal.href} variant="primary" external
+          >Check your band & rate</Button
+        >
+        <Button href="https://nerc.gov.ng" variant="outline" external>NERC tariff orders</Button>
+      </div>
+    </section>
+
+    {/* ── How billing works ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">How billing works</h2>
+      <div class="mt-4 space-y-4 leading-relaxed text-ink-muted">
+        <p>
+          Tariffs are service-reflective: the more supply hours your band is committed to, the
+          higher the rate. Within the same band, two feeders may still deliver different actual
+          hours, so your consumption and charges can vary with real availability.
+        </p>
+        <p>
+          NERC does not permit distribution companies to back-bill customers. Adjustments may occur
+          only to keep vending tariffs aligned with the current MYTO order.
+        </p>
+        <p>
+          If a tariff feels high for your household, the most effective step is energy efficiency —
+          reducing consumption directly lowers your bill. Prepaid customers can monitor usage in
+          real time as they vend.
+        </p>
+      </div>
+    </section>
+
+    {/* ── Onward ── */}
+    <div class="mt-12 flex flex-wrap gap-3">
+      <Button href="/support/faq" variant="outline">Billing FAQ</Button>
+      <Button href={PORTALS.payments.href} variant="primary" external>Pay your bill</Button>
+    </div>
+  </div>
+</BaseLayout>

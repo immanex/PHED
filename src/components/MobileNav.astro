@@ -1,6 +1,11 @@
 ---
 import { NAV_MAIN, QUICK_ACTIONS, SITE } from '@/lib/site';
+import { hasPublishedNews } from '@/lib/content';
 import Icon from './Icon.astro';
+
+// Hide /media until at least one news post is published (G4) — matches Header.
+const showMedia = await hasPublishedNews();
+const navItems = NAV_MAIN.filter((item) => showMedia || item.href !== '/media');
 ---
 
 <button
@@ -45,7 +50,7 @@ import Icon from './Icon.astro';
 
     <nav aria-label="Primary mobile" class="flex-1 overflow-y-auto p-2">
       {
-        NAV_MAIN.map((item) => (
+        navItems.map((item) => (
           <a href={item.href} class="block rounded-lg px-4 py-3 font-medium hover:bg-tint">
             {item.label}
           </a>

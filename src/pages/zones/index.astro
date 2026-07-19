@@ -1,9 +1,111 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import Icon from '@/components/Icon.astro';
+import { STATES, SITE, PORTALS } from '@/lib/site';
+
+/* Find Your Zone — state selector (plan §1: "zone contact in ≤2 taps: Home →
+   pick state → zone cards"). Replaces the old scan-six-near-identical-tables
+   experience. Zone data is a typed content collection (fixes the copy-paste
+   defects that produced D4/D6), so counts here are derived, never hand-kept. */
+
+const zones = await getCollection('zones');
+const countFor = (name: string) => zones.filter((z) => z.data.state === name).length;
+
+// Any sample data present → show the pending banner (G2/G3 not yet resolved).
+const hasSample = zones.some((z) => z.data._sample);
 ---
 
-<PageStub
+<BaseLayout
   title="Find Your Zone"
-  description="Select your state — Rivers, Bayelsa, Akwa Ibom or Cross River — to find your PHED zone, feeder contacts and local office details."
-  phase="Phase 4"
-/>
+  description="Select your state — Rivers, Bayelsa, Akwa Ibom or Cross River — to find your PHED zone, feeder area and local contact."
+>
+  <Breadcrumbs current="Find Your Zone" />
+
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Find your zone</h1>
+    <p class="mt-4 max-w-2xl text-lg text-ink-muted">
+      PHED distributes electricity across four states. Choose yours to see its zones, feeder areas
+      and the contact desk for each.
+    </p>
+
+    {
+      hasSample && (
+        <div class="mt-6 rounded-xl border border-line-strong bg-warn-surface p-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <PendingChip label="Sample structure — contacts pending PHED confirmation" />
+          </div>
+          <p class="mt-2 text-sm text-ink-muted">
+            Zone and feeder names below show the network structure. Verified contact numbers are
+            being confirmed with PHED (G2). In the meantime, for any zone you can reach us on the
+            main call centre —
+            <a
+              href={`tel:${SITE.phones[0].tel}`}
+              class="font-medium text-link underline-offset-2 hover:underline"
+            >
+              {SITE.phones[0].display}
+            </a>
+            .
+          </p>
+        </div>
+      )
+    }
+
+    <ul class="mt-8 grid gap-4 sm:grid-cols-2">
+      {
+        STATES.map((s) => (
+          <li>
+            <a
+              href={`/zones/${s.slug}`}
+              class="group flex h-full flex-col rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line transition hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+            >
+              <span class="flex items-center justify-between">
+                <span class="text-lg font-semibold text-heading">{s.name} State</span>
+                <span class="text-xs font-medium text-ink-faint tabular-nums">
+                  {countFor(s.name)} zones
+                </span>
+              </span>
+              <span class="mt-1 text-sm text-ink-muted">{s.blurb}</span>
+              <span class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-link">
+                View zones
+                <span aria-hidden="true" class="transition group-hover:translate-x-0.5">
+                  &rarr;
+                </span>
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+
+    {/* Report a fault — the task most people on this page actually want */}
+    <div class="mt-10 rounded-xl bg-tint p-6">
+      <h2 class="text-lg font-semibold text-heading">Reporting a fault or outage?</h2>
+      <p class="mt-2 text-sm text-ink-muted">
+        You don't need your zone to report a fault. Use the customer portal to log outages and track
+        restoration, or call the 24/7 centre.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a
+          href={PORTALS.customerPortal.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-interactive px-4 font-semibold text-interactive-ink hover:opacity-90"
+        >
+          Report a fault
+          <Icon name="external" class="size-4" />
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+        <a
+          href={`tel:${SITE.phones[0].tel}`}
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-4 font-semibold text-ink hover:bg-surface"
+        >
+          <Icon name="phone" class="size-4" />
+          {SITE.phones[0].display}
+        </a>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

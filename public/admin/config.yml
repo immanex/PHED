@@ -1,0 +1,178 @@
+# Sveltia / Decap CMS configuration for PHED.
+#
+# STAGED — inert until the GitHub backend below points at PHED's real repo and a
+# matching OAuth app is created. See HANDOVER_cms.md. Field definitions here
+# mirror the Astro content schemas in src/content.config.ts exactly; if you
+# change a schema, change it here too or the CMS will write files the build
+# rejects.
+
+backend:
+  name: github
+  # TODO(handover): set to PHED's repo, e.g. "phed-ng/phed-website".
+  repo: OWNER/REPO
+  branch: main
+  # Cloudflare Pages Function or external OAuth relay that completes the GitHub
+  # OAuth flow. TODO(handover): set to the deployed auth endpoint.
+  base_url: https://REPLACE-WITH-OAUTH-HOST
+  auth_endpoint: /api/auth
+
+# Editors work against the live branch through pull-request-free commits by
+# default. Flip `publish_mode: editorial_workflow` if PHED wants a review step.
+# publish_mode: editorial_workflow
+
+# Uploaded images (news hero photos) land in the repo under this path and are
+# served from /uploads/* by Astro's static output.
+media_folder: public/uploads
+public_folder: /uploads
+
+# Local dev: run `npx @sveltia/cms-proxy-server` and add ?local=true — lets an
+# editor preview against the working tree without touching GitHub.
+
+collections:
+  # --- News & Media -------------------------------------------------------
+  - name: news
+    label: News & Media
+    label_singular: News post
+    folder: src/content/news
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{year}}-{{month}}-{{day}}-{{slug}}'
+    summary: '{{title}} — {{date}}'
+    fields:
+      - { name: title, label: Title, widget: string }
+      - {
+          name: date,
+          label: Date,
+          widget: datetime,
+          format: 'YYYY-MM-DD',
+          date_format: 'YYYY-MM-DD',
+          time_format: false,
+        }
+      - {
+          name: summary,
+          label: Summary,
+          widget: text,
+          required: false,
+          pattern: ['^.{0,300}$', 'Keep the summary under 300 characters'],
+        }
+      - {
+          name: author,
+          label: Author,
+          widget: string,
+          required: false,
+          default: 'PHED Communications',
+        }
+      - { name: image, label: Hero image, widget: image, required: false }
+      - { name: published, label: Published (visible on the site), widget: boolean, default: false }
+      - {
+          name: _sample,
+          label: Sample content (shows a placeholder badge),
+          widget: boolean,
+          default: false,
+        }
+      - { name: body, label: Body, widget: markdown }
+
+  # --- Careers ------------------------------------------------------------
+  - name: jobs
+    label: Job Openings
+    label_singular: Job opening
+    folder: src/content/jobs
+    extension: md
+    format: frontmatter
+    create: true
+    slug: '{{slug}}'
+    summary: '{{title}} ({{location}})'
+    fields:
+      - { name: title, label: Job title, widget: string }
+      - { name: department, label: Department, widget: string, required: false }
+      - { name: location, label: Location, widget: string, default: 'Port Harcourt, Rivers State' }
+      - {
+          name: closingDate,
+          label: Closing date,
+          widget: datetime,
+          required: false,
+          format: 'YYYY-MM-DD',
+          date_format: 'YYYY-MM-DD',
+          time_format: false,
+        }
+      - { name: published, label: Published (visible on the site), widget: boolean, default: false }
+      - {
+          name: _sample,
+          label: Sample content (shows a placeholder badge),
+          widget: boolean,
+          default: false,
+        }
+      - { name: body, label: Role details, widget: markdown }
+
+  # --- Zone contact tables ------------------------------------------------
+  # JSON files; structure mirrors the `zones` schema (feeders + head + notes).
+  - name: zones
+    label: Zone Contacts
+    label_singular: Zone
+    folder: src/content/zones
+    extension: json
+    format: json
+    create: true
+    slug: '{{slug}}'
+    summary: '{{state}} — {{zoneName}}'
+    fields:
+      - {
+          name: state,
+          label: State,
+          widget: select,
+          options: ['Rivers', 'Bayelsa', 'Akwa Ibom', 'Cross River'],
+        }
+      - { name: zoneName, label: Zone name, widget: string }
+      - { name: zoneType, label: Zone type, widget: string, required: false }
+      - name: head
+        label: Zonal head desk
+        widget: object
+        required: false
+        fields:
+          - { name: role, label: Role, widget: string, default: 'Zonal Head' }
+          - { name: name, label: Name (optional), widget: string, required: false }
+          - {
+              name: phone,
+              label: Phone,
+              widget: string,
+              required: false,
+              pattern: ['^0\d{9,12}$', 'Nigerian phone: 0 followed by 10–12 digits'],
+            }
+      - name: feeders
+        label: Feeder areas
+        widget: list
+        required: false
+        fields:
+          - { name: area, label: Feeder area, widget: string }
+          - { name: role, label: Contact role, widget: string, default: 'Feeder Manager' }
+          - { name: name, label: Name (optional), widget: string, required: false }
+          - {
+              name: phone,
+              label: Phone,
+              widget: string,
+              required: false,
+              pattern: ['^0\d{9,12}$', 'Nigerian phone: 0 followed by 10–12 digits'],
+            }
+      - {
+          name: dataNote,
+          label: Data note (shown when no feeders listed),
+          widget: text,
+          required: false,
+        }
+      - { name: _sample, label: Sample / pending confirmation, widget: boolean, default: false }
+
+  # --- Site notice banner (singleton) -------------------------------------
+  # A single editable file drives the site-wide NoticeBanner. TODO(handover):
+  # wire NoticeBanner.astro to read src/content/settings/notice.json once PHED
+  # wants staff-editable notices (currently the banner is prop-driven in code).
+  - name: settings
+    label: Site Settings
+    files:
+      - name: notice
+        label: Notice banner
+        file: src/content/settings/notice.json
+        fields:
+          - { name: enabled, label: Show the banner, widget: boolean, default: false }
+          - { name: message, label: Message, widget: string, required: false }
+          - { name: href, label: Link (optional), widget: string, required: false }

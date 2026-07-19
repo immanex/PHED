@@ -1,9 +1,128 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Button from '@/components/Button.astro';
+
+/* Get Connected — rebuilt from the old "Service Information" page (audit §5.1).
+   The 6-step process and meter list are carried verbatim in substance. The
+   legacy "visit any of our offices" link pointed at a broken legacy URL
+   (audit §5.1) — replaced here with the live /zones finder. */
+
+const steps = [
+  {
+    title: 'Complete Form 74',
+    text: 'Fill in the PHED new-connection application (Form 74). You can download it from Forms & Documents or collect it at any service centre.',
+  },
+  {
+    title: 'Get it signed by your contractor',
+    text: 'The form must be signed by the contractor who wired the building. They must be a COREN-registered engineer or hold a wiring licence from the Federal Ministry of Power.',
+  },
+  {
+    title: 'Service Centre Manager review',
+    text: 'Submit the completed form to your local service centre. The Service Centre Manager reviews your application.',
+  },
+  {
+    title: 'Capacity check',
+    text: 'A Wiring Inspector confirms that the transformer serving your area has the capacity to take on your connection.',
+  },
+  {
+    title: 'Account clearance',
+    text: 'An accountant confirms there are no outstanding bills on the premises before the connection proceeds.',
+  },
+  {
+    title: 'Account number issued',
+    text: 'You are issued a customer account number and documented for connection. Your supply can then be energised.',
+  },
+];
+
+const meters = [
+  {
+    title: 'Prepayment meters',
+    text: 'Pay before you use. Buy units online or at a vending point and top up as you go. Available in single-phase and three-phase.',
+  },
+  {
+    title: 'Electronic (postpaid) meters',
+    text: 'Metered usage billed monthly. Available in single-phase and three-phase.',
+  },
+];
 ---
 
-<PageStub
-  title="Get Connected"
-  description="How to apply for a new electricity connection — the 6-step process, meter types, required documents and Form 74. Rebuilt from the old Service Information page."
-  phase="Phase 3"
-/>
+<BaseLayout
+  title="Get Connected — New Electricity Connection"
+  description="How to apply for a new electricity connection with PHED: the six-step process, the meters available, and the documents you need."
+>
+  <Breadcrumbs crumbs={[{ label: 'Support Centre', href: '/support' }]} current="Get Connected" />
+
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Get connected</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      Meters are provided for customers, with our technical team handling installation and support.
+      Here is how to apply for a new connection to our network.
+    </p>
+
+    {/* ── The process ── */}
+    <section class="mt-12">
+      <h2 class="text-2xl font-semibold text-heading">The connection process</h2>
+      <ol class="mt-6 space-y-4">
+        {
+          steps.map((s, i) => (
+            <li class="flex gap-4 rounded-xl bg-surface p-5 shadow-sm ring-1 ring-line">
+              <span
+                aria-hidden="true"
+                class="flex size-9 shrink-0 items-center justify-center rounded-full bg-interactive font-bold text-interactive-ink"
+              >
+                {i + 1}
+              </span>
+              <div>
+                <h3 class="font-semibold text-heading">{s.title}</h3>
+                <p class="mt-1 text-sm text-ink-muted">{s.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    {/* ── Meters ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">Meters available</h2>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        {
+          meters.map((m) => (
+            <div class="rounded-xl bg-tint p-6">
+              <h3 class="font-semibold text-heading">{m.title}</h3>
+              <p class="mt-2 text-sm text-ink-muted">{m.text}</p>
+            </div>
+          ))
+        }
+      </div>
+      <p class="mt-4 text-sm text-ink-muted">
+        Getting your first meter is handled through the Meter Asset Provider (MAP) scheme. See
+        <a href="/support/map-vendors" class="text-link underline underline-offset-2">MAP Vendors</a
+        > for how to register.
+      </p>
+    </section>
+
+    {/* ── Payment ── */}
+    <section class="mt-14">
+      <h2 class="text-2xl font-semibold text-heading">Paying for your connection</h2>
+      <p class="mt-3 leading-relaxed text-ink-muted">
+        Payment can be made at our cash offices in strategic locations, or at designated bank
+        branches. Keep your payment receipt — you will need it as part of your application record.
+      </p>
+    </section>
+
+    {/* ── CTA ── */}
+    <section class="mt-14 rounded-xl bg-brand p-8 text-brand-ink">
+      <h2 class="text-2xl font-semibold">Ready to apply?</h2>
+      <p class="mt-3 text-brand-ink/85">
+        Start your New Service Connection application online, or find your nearest service centre.
+      </p>
+      <div class="mt-5 flex flex-wrap gap-3">
+        <Button href="/support/new-connection/apply" variant="accent">Apply online</Button>
+        <Button href="/support/forms" variant="onBrand">Download Form 74</Button>
+        <Button href="/zones" variant="onBrand">Find your service centre</Button>
+      </div>
+    </section>
+  </div>
+</BaseLayout>

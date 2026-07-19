@@ -1,9 +1,136 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import Icon from '@/components/Icon.astro';
+import { SITE, PORTALS } from '@/lib/site';
+
+/* Safety — from audit §5.4. Shock-response and prevention steps carried
+   verbatim in substance. The "PHED Policies Brochure" PDF on the old site
+   linked to an external phedcrm.jboano.com domain (audit §5.4) — that link is
+   NOT reproduced; the brochure is marked pending first-party re-host (plan:
+   no jboano.com links remain). */
+
+const shockResponse = [
+  'Approach cautiously — it is not always obvious that someone has had a shock.',
+  'Do NOT touch them with your hands, feet or any other part of your body.',
+  'Switch off the supply at the fuse box, or unplug the equipment if you can.',
+  'If you cannot cut the power, push the person clear using dry, insulated wood — never metal or anything else that conducts.',
+  'If they are unconscious and you know first aid, treat them and call for medical help immediately.',
+  'Even if the person says they are fine, they may still need medical attention.',
+];
+
+const prevention = [
+  'Keep equipment in good condition and watch for exposed or frayed wires.',
+  'If equipment sparks, smells or smokes, stop using it immediately.',
+  'Only qualified, competent people should carry out electrical repairs or installations.',
+  'Report anyone tampering with or vandalising electrical equipment.',
+];
 ---
 
-<PageStub
-  title="Safety"
-  description="Electrical safety guidelines, emergency procedures and the PHED Policies Brochure. Content carried from the current site — the brochure PDF will be re-hosted first-party."
-  phase="Phase 3"
-/>
+<BaseLayout
+  title="Electrical Safety"
+  description="What to do if someone has an electric shock, and how to prevent shocks at home and work. Plus how to report electrical hazards to PHED."
+>
+  <Breadcrumbs crumbs={[{ label: 'Support Centre', href: '/support' }]} current="Safety" />
+
+  <div class="mx-auto max-w-3xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Electrical safety</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      Electricity is essential to daily life, but used improperly it can be dangerous. Here is what
+      to do in an emergency, and how to keep yourself and others safe.
+    </p>
+
+    {/* ── Emergency callout ── */}
+    <div class="mt-8 rounded-xl border border-line-strong bg-danger-surface p-5">
+      <div class="flex items-start gap-3">
+        <Icon name="alert" class="mt-0.5 size-5 shrink-0 text-danger" />
+        <p class="text-sm text-ink">
+          <span class="font-semibold text-danger">In an emergency:</span> if there is a live danger to
+          life — a fallen power line, fire or serious shock — call emergency services first, then report
+          the hazard to PHED on
+          <a href={`tel:${SITE.phones[0].tel}`} class="font-medium underline"
+            >{SITE.phones[0].display}</a
+          >.
+        </p>
+      </div>
+    </div>
+
+    {/* ── Shock response ── */}
+    <section class="mt-12">
+      <h2 class="text-2xl font-semibold text-heading">If someone has an electric shock</h2>
+      <ol class="mt-5 space-y-3">
+        {
+          shockResponse.map((s, i) => (
+            <li class="flex gap-3 rounded-lg bg-surface p-4 shadow-sm ring-1 ring-line">
+              <span
+                aria-hidden="true"
+                class="flex size-7 shrink-0 items-center justify-center rounded-full bg-danger text-sm font-bold text-brand-ink"
+              >
+                {i + 1}
+              </span>
+              <span class="text-sm text-ink-muted">{s}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    {/* ── Prevention ── */}
+    <section class="mt-12">
+      <h2 class="text-2xl font-semibold text-heading">Preventing electric shocks</h2>
+      <ul class="mt-5 space-y-2.5">
+        {
+          prevention.map((p) => (
+            <li class="flex gap-2.5 text-ink-muted">
+              <span aria-hidden="true" class="mt-0.5 font-bold text-accent">
+                &rarr;
+              </span>
+              <span>{p}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    {/* ── Report a hazard ── */}
+    <section class="mt-12 rounded-xl bg-tint p-6">
+      <h2 class="text-lg font-semibold text-heading">Report a hazard or vandalism</h2>
+      <p class="mt-2 text-ink-muted">
+        Spotted a fallen line, sparking transformer or tampered equipment? Report it through the
+        Customer Portal or call our team — reporting hazards early keeps everyone safe.
+      </p>
+      <div class="mt-4 flex flex-wrap gap-3">
+        <a
+          href={PORTALS.customerPortal.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-interactive px-4 font-semibold text-interactive-ink transition-opacity hover:opacity-90"
+        >
+          Report a fault
+          <Icon name="external" class="size-4" />
+          <span class="sr-only">(opens in a new tab)</span>
+        </a>
+        <a
+          href={`tel:${SITE.phones[0].tel}`}
+          class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-4 font-semibold text-ink transition-colors hover:bg-surface"
+        >
+          <Icon name="phone" class="size-4" />
+          Call {SITE.phones[0].display}
+        </a>
+      </div>
+    </section>
+
+    {/* ── Policies brochure (pending re-host) ── */}
+    <section
+      class="mt-8 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line-strong p-5"
+    >
+      <span class="font-medium text-ink">PHED Policies Brochure</span>
+      <PendingChip label="Document pending first-party re-host" />
+      <span class="w-full text-sm text-ink-muted"
+        >Our full safety and service policies brochure will be available here as a download once
+        re-hosted on phed.com.ng.</span
+      >
+    </section>
+  </div>
+</BaseLayout>

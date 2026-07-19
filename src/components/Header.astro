@@ -1,26 +1,36 @@
 ---
+import { Image } from 'astro:assets';
 import { NAV_MAIN, PORTALS, SITE } from '@/lib/site';
+import { hasPublishedNews } from '@/lib/content';
+import phedLogo from '@/assets/brand/phed-logo.png';
 import Button from './Button.astro';
 import ThemeToggle from './ThemeToggle.astro';
 import MobileNav from './MobileNav.astro';
 
 const currentPath = Astro.url.pathname;
 const isActive = (href: string) => currentPath === href || currentPath.startsWith(`${href}/`);
+
+// Hide /media from nav until at least one news post is published (G4).
+const showMedia = await hasPublishedNews();
+const navItems = NAV_MAIN.filter((item) => showMedia || item.href !== '/media');
 ---
 
-<header class="border-b border-line bg-brand text-brand-ink">
-  <div class="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
+<header class="sticky top-0 z-40 border-b border-line bg-brand text-brand-ink">
+  <div class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
     {
-      /* TODO(G7): replace the text wordmark with PHED's official logo — including a
-        dark-background lockup — once brand assets are supplied. */
+      /* PHED official logo (G7). The supplied PNG has a baked-in white background
+        (no transparency), so it sits on a white chip to read cleanly on the dark
+        navy header. TODO(G7): swap for a transparent SVG / dark-bg lockup if PHED
+        provides one. */
     }
-    <a href="/" class="rounded-lg text-2xl font-bold tracking-tight">
-      PHED<span class="sr-only"> — {SITE.legalName} — home</span>
+    <a href="/" class="flex shrink-0 items-center rounded-lg bg-white px-2 py-1">
+      <Image src={phedLogo} alt="" width={120} height={49} loading="eager" class="h-8 w-auto" />
+      <span class="sr-only">{SITE.legalName} (PHED) — home</span>
     </a>
 
     <nav aria-label="Primary" class="ml-4 hidden items-center gap-1 md:flex">
       {
-        NAV_MAIN.map((item) => (
+        navItems.map((item) => (
           <a
             href={item.href}
             aria-current={isActive(item.href) ? 'page' : undefined}

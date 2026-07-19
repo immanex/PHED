@@ -1,0 +1,11 @@
+{
+  "state": "Bayelsa",
+  "zoneName": "Bayelsa Zone 1 — Yenagoa",
+  "zoneType": "Commercial",
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
+  "feeders": [
+    { "area": "Yenagoa Township", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "Amarata / Onopa", "role": "Feeder Desk", "phone": "070022557433" }
+  ],
+  "_sample": true
+}

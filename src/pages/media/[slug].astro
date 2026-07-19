@@ -1,0 +1,68 @@
+---
+import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PendingChip from '@/components/PendingChip.astro';
+
+/* News article template (audit §7.1). One page per news entry, built at compile
+   time via getStaticPaths. Only published posts get a route — sample/unpublished
+   entries are excluded so they never appear on the live site (G4). The markdown
+   body renders into the token-styled `.article-body` block (see global.css);
+   we deliberately avoid @tailwindcss/typography to keep the dependency surface
+   and CSP small. */
+
+export const getStaticPaths = (async () => {
+  const posts = await getCollection('news', ({ data }) => data.published === true);
+  return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
+}) satisfies GetStaticPaths;
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+
+const dateFmt = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+});
+---
+
+<BaseLayout title={post.data.title} description={post.data.summary ?? post.data.title}>
+  <Breadcrumbs crumbs={[{ label: 'News & Media', href: '/media' }]} current={post.data.title} />
+
+  <article class="mx-auto max-w-3xl px-4 py-10">
+    <header>
+      <div class="flex flex-wrap items-center gap-2 text-sm text-ink-faint">
+        <time datetime={post.data.date.toISOString()}>{dateFmt.format(post.data.date)}</time>
+        {post.data.author && <span>· {post.data.author}</span>}
+        {post.data._sample && <PendingChip class="ml-1" />}
+      </div>
+      <h1 class="mt-3 text-3xl md:text-4xl">{post.data.title}</h1>
+      {post.data.summary && <p class="mt-4 text-lg text-ink-muted">{post.data.summary}</p>}
+    </header>
+
+    {
+      post.data.image && (
+        <img
+          src={post.data.image}
+          alt=""
+          class="mt-6 w-full rounded-xl object-cover"
+          loading="lazy"
+        />
+      )
+    }
+
+    <div class="article-body mt-8">
+      <Content />
+    </div>
+
+    <footer class="mt-10 border-t border-line pt-6">
+      <a
+        href="/media"
+        class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-link underline-offset-2 hover:underline"
+      >
+        <span aria-hidden="true">&larr;</span> All news
+      </a>
+    </footer>
+  </article>
+</BaseLayout>

@@ -1,0 +1,12 @@
+{
+  "state": "Akwa Ibom",
+  "zoneName": "Eket Zone",
+  "zoneType": "Commercial",
+  "head": {
+    "role": "Commercial Desk",
+    "phone": "070022557433"
+  },
+  "feeders": [],
+  "_sample": true,
+  "dataNote": "On the current site this zone's feeder table appears to duplicate Cross River data (audit defect D6). We have withheld it rather than publish incorrect data — verified Eket Zone feeders and contacts are pending from PHED (G2)."
+}

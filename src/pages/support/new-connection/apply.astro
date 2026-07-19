@@ -1,9 +1,488 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import FormField from '@/components/FormField.astro';
+import { STATES } from '@/lib/site';
+
+/* NSC online application — rebuild of the old "New Customer Application &
+   Service Connection Form" (audit §7.4), replacing the Phase-5 PageStub.
+
+   The 3-step field structure is reproduced verbatim from the audit. The form
+   posts to /api/nsc (functions/api/nsc.ts), which validates server-side,
+   verifies Turnstile and forwards the application by email — the same pipeline
+   as the contact form. Runs in demo mode until PHED sets the delivery env vars
+   (G10). Durable passport-photo storage is a pending PHED integration (G10).
+
+   Client behaviour (step wizard, load-profiling add-row, file guard, async
+   submit) is in src/scripts/nsc-form.ts, loaded as an external island — it does
+   not affect the CSP inline-script hash. Without JS every step is visible and
+   the form posts normally. */
+
+const turnstileSiteKey = process.env.TURNSTILE_SITE_KEY ?? '';
+
+const stateNames = STATES.map((s) => s.name);
+const fieldClass =
+  'mt-1.5 block w-full rounded-lg border border-line-strong bg-surface px-3 py-2.5 text-ink placeholder:text-ink-faint focus:border-focus focus:outline-none aria-[invalid=true]:border-danger';
 ---
 
-<PageStub
-  title="NSC Application"
-  description="Apply for a new service connection online — 3-step form with document upload, review and confirmation. Rebuilt from the old NSC Customer Form page."
-  phase="Phase 5"
-/>
+<BaseLayout
+  title="Apply for a New Service Connection"
+  description="Apply online for a new PHED electricity connection. A three-step application: your personal and premises details, load and contractor declaration, and landlord details."
+>
+  <Breadcrumbs
+    crumbs={[
+      { label: 'Support Centre', href: '/support' },
+      { label: 'Get Connected', href: '/support/new-connection' },
+    ]}
+    current="Apply online"
+  />
+
+  <div class="mx-auto max-w-3xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">New Service Connection application</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      Apply for a new electricity connection in three steps. Fields marked
+      <span class="text-danger">*</span> are required. Have your means of identification and, if you have
+      one, a passport photograph ready.
+    </p>
+
+    <p id="nsc-progress" class="mt-6 text-sm font-medium text-ink-muted" aria-live="polite">
+      Step 1 of 3
+    </p>
+
+    <form
+      id="nsc-form"
+      method="post"
+      action="/api/nsc"
+      enctype="multipart/form-data"
+      novalidate
+      class="mt-4 space-y-6"
+    >
+      {/* ── Step 1 — Personal Data ── */}
+      <fieldset data-step="0" class="space-y-5">
+        <h2 class="text-xl font-semibold text-heading">Step 1 — Personal data</h2>
+
+        <div>
+          <label for="passport" class="block text-sm font-medium text-ink">
+            Passport photograph <span class="text-ink-faint">(optional)</span>
+          </label>
+          <p id="passport-hint" class="mt-1 text-xs text-ink-muted">JPG or PNG, maximum 5MB.</p>
+          <input
+            id="passport"
+            name="passport"
+            type="file"
+            accept="image/jpeg,image/png"
+            aria-describedby="passport-hint passport-error"
+            class="mt-1.5 block w-full text-sm text-ink file:mr-3 file:rounded-md file:border-0 file:bg-tint file:px-3 file:py-2 file:text-sm file:font-medium file:text-heading"
+          />
+          <p id="passport-error" class="mt-1 hidden text-sm text-danger" role="alert"></p>
+        </div>
+
+        <FormField
+          id="title"
+          name="title"
+          label="Title"
+          as="select"
+          required
+          placeholder="Select a title"
+          options={['Mrs', 'Miss', 'Mr', 'Other']}
+        />
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField
+            id="surname"
+            name="surname"
+            label="Surname"
+            required
+            autocomplete="family-name"
+          />
+          <FormField
+            id="otherNames"
+            name="otherNames"
+            label="Other names"
+            required
+            autocomplete="given-name"
+          />
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField id="houseNo" name="houseNo" label="House / plot number" required />
+          <FormField id="street" name="street" label="Street / road" required />
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField
+            id="state"
+            name="state"
+            label="State"
+            as="select"
+            required
+            placeholder="Select a state"
+            options={stateNames}
+          />
+          <FormField id="lga" name="lga" label="LGA" required />
+        </div>
+
+        <FormField
+          id="landmark"
+          name="landmark"
+          label="Landmark / bus stop"
+          hint="A nearby landmark helps us locate the premises."
+        />
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField
+            id="premisesType"
+            name="premisesType"
+            label="Premises type"
+            as="select"
+            required
+            placeholder="Select premises type"
+            options={['Duplex', '3 Bedroom Flat', 'Single Room', 'Block of Flats', 'Other']}
+          />
+          <FormField
+            id="premisesUse"
+            name="premisesUse"
+            label="Use of premises"
+            as="select"
+            required
+            placeholder="Select use of premises"
+            options={['Residential', 'Commercial', 'Industrial', 'Special']}
+          />
+        </div>
+
+        <FormField
+          id="meterType"
+          name="meterType"
+          label="Type of meter"
+          as="select"
+          required
+          placeholder="Select meter type"
+          options={['Three Phase', 'Single Phase', 'Maximum Demand']}
+        />
+
+        <FormField id="employer" name="employer" label="Name / address of employer or business" />
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField
+            id="contactPhone"
+            name="contactPhone"
+            label="Contact telephone number"
+            type="tel"
+            required
+            autocomplete="tel"
+            inputmode="tel"
+          />
+          <FormField
+            id="email"
+            name="email"
+            label="Email address"
+            type="email"
+            required
+            autocomplete="email"
+            inputmode="email"
+          />
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField
+            id="idType"
+            name="idType"
+            label="Valid means of ID"
+            as="select"
+            required
+            placeholder="Select means of ID"
+            options={['International Passport', 'National ID', "Driver's License", 'PVC']}
+          />
+          <FormField id="idNumber" name="idNumber" label="ID number" required />
+        </div>
+      </fieldset>
+
+      {/* ── Step 2 — Declaration & Payment ── */}
+      <fieldset data-step="1" class="hidden space-y-5">
+        <h2 class="text-xl font-semibold text-heading">Step 2 — Declaration &amp; payment</h2>
+
+        <div>
+          <h3 class="text-sm font-medium text-ink">Load profiling</h3>
+          <p class="mt-1 text-xs text-ink-muted">
+            List the appliances to be powered. Total (kW) is calculated for you.
+          </p>
+          <div class="mt-2 overflow-x-auto">
+            <table class="w-full min-w-[32rem] border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-line text-left text-ink-muted">
+                  <th class="py-2 pr-2 font-medium">Appliance</th>
+                  <th class="py-2 pr-2 font-medium">Wattage (W)</th>
+                  <th class="py-2 pr-2 font-medium">Qty</th>
+                  <th class="py-2 pr-2 font-medium">Total (kW)</th>
+                  <th class="py-2"><span class="sr-only">Remove</span></th>
+                </tr>
+              </thead>
+              <tbody id="load-rows">
+                <tr class="border-b border-line">
+                  <td class="py-2 pr-2">
+                    <label class="sr-only" for="appliance-0">Appliance</label>
+                    <input id="appliance-0" name="appliance" type="text" class={fieldClass} />
+                  </td>
+                  <td class="py-2 pr-2">
+                    <label class="sr-only" for="wattage-0">Wattage in watts</label>
+                    <input
+                      id="wattage-0"
+                      name="wattage"
+                      type="number"
+                      min="0"
+                      inputmode="numeric"
+                      class={fieldClass}
+                    />
+                  </td>
+                  <td class="py-2 pr-2">
+                    <label class="sr-only" for="qty-0">Quantity</label>
+                    <input
+                      id="qty-0"
+                      name="qty"
+                      type="number"
+                      min="0"
+                      inputmode="numeric"
+                      class={fieldClass}
+                    />
+                  </td>
+                  <td class="py-2 pr-2 text-ink-muted" data-row-total>—</td>
+                  <td class="py-2">
+                    <button
+                      type="button"
+                      data-row-remove
+                      class="rounded-md px-2 py-1 text-sm text-danger hover:bg-danger-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                    >
+                      Remove<span class="sr-only"> row</span>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3" class="py-2 pr-2 text-right font-medium text-ink"
+                    >Estimated total</td
+                  >
+                  <td id="load-total" class="py-2 pr-2 font-medium text-heading">0.000 kW</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <button
+            type="button"
+            id="load-add"
+            class="mt-2 inline-flex items-center rounded-lg border border-line-strong px-3 py-2 text-sm font-medium text-heading hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
+            + Add row
+          </button>
+        </div>
+
+        <FormField
+          id="propertyType"
+          name="propertyType"
+          label="Type of property"
+          as="select"
+          required
+          placeholder="Select type of property"
+          options={['Single House', 'Apartment', 'Pump House']}
+        />
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField
+            id="hasMeter"
+            name="hasMeter"
+            label="Does the property have a functional meter?"
+            as="select"
+            required
+            placeholder="Select yes or no"
+            options={['Yes', 'No']}
+          />
+          <FormField
+            id="existingMeterNumber"
+            name="existingMeterNumber"
+            label="Meter number (if yes)"
+          />
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField
+            id="meterAtProperty"
+            name="meterAtProperty"
+            label="Meter type at the property"
+            as="select"
+            required
+            placeholder="Select meter type"
+            options={['Pre-paid', 'Post-paid', 'Maximum Demand']}
+          />
+          <FormField
+            id="estimatedLoad"
+            name="estimatedLoad"
+            label="Estimated maximum load"
+            hint="e.g. in kW or kVA."
+          />
+        </div>
+
+        <FormField
+          id="requestedSupply"
+          name="requestedSupply"
+          label="Requested voltage / type of supply"
+        />
+
+        <div class="rounded-xl bg-tint p-5">
+          <h3 class="text-sm font-semibold text-heading">Registered electrical contractor</h3>
+          <div class="mt-4 grid gap-5 sm:grid-cols-2">
+            <FormField id="contractorLicense" name="contractorLicense" label="Licence number" />
+            <FormField id="contractorDate" name="contractorDate" label="Date" type="date" />
+            <FormField id="contractorName" name="contractorName" label="Name" />
+            <FormField id="contractorCategory" name="contractorCategory" label="Category" />
+          </div>
+          <div class="mt-5">
+            <FormField
+              id="contractorAddress"
+              name="contractorAddress"
+              label="Address"
+              as="textarea"
+              rows={2}
+            />
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-tint p-5">
+          <h3 class="text-sm font-semibold text-heading">Change of customer class</h3>
+          <p class="mt-1 text-xs text-ink-muted">
+            Complete only if you are changing customer class.
+          </p>
+          <div class="mt-4 grid gap-5 sm:grid-cols-2">
+            <FormField id="changeClassMeter" name="changeClassMeter" label="Meter number" />
+            <FormField id="changeClassAccount" name="changeClassAccount" label="Account number" />
+          </div>
+        </div>
+      </fieldset>
+
+      {/* ── Step 3 — Landlord Details ── */}
+      <fieldset data-step="2" class="hidden space-y-5">
+        <h2 class="text-xl font-semibold text-heading">Step 3 — Landlord details</h2>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField id="landlordSurname" name="landlordSurname" label="Surname" required />
+          <FormField id="landlordOtherNames" name="landlordOtherNames" label="Other names" />
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField id="landlordDob" name="landlordDob" label="Date of birth" type="date" />
+          <FormField
+            id="landlordMobile"
+            name="landlordMobile"
+            label="Mobile number"
+            type="tel"
+            required
+            inputmode="tel"
+          />
+        </div>
+
+        <FormField
+          id="landlordEmail"
+          name="landlordEmail"
+          label="Email address"
+          type="email"
+          inputmode="email"
+        />
+
+        <FormField
+          id="landlordEmployerAddress"
+          name="landlordEmployerAddress"
+          label="Address of employer / business"
+          as="textarea"
+          rows={2}
+        />
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField id="landlordAccount" name="landlordAccount" label="Account number" />
+          <FormField id="landlordMeter" name="landlordMeter" label="Meter number" />
+        </div>
+
+        <div class="grid gap-5 sm:grid-cols-2">
+          <FormField
+            id="landlordIdType"
+            name="landlordIdType"
+            label="Valid means of ID"
+            as="select"
+            placeholder="Select means of ID"
+            options={['International Passport', 'National ID', "Driver's License", 'PVC']}
+          />
+          <FormField id="landlordIdNumber" name="landlordIdNumber" label="ID number" />
+        </div>
+
+        {
+          turnstileSiteKey && (
+            <div
+              class="cf-turnstile"
+              data-sitekey={turnstileSiteKey}
+              data-theme="auto"
+              data-action="nsc"
+            />
+          )
+        }
+      </fieldset>
+
+      {/* ── Navigation ── */}
+      <div class="flex flex-wrap items-center gap-3 border-t border-line pt-5">
+        <button
+          type="button"
+          id="nsc-back"
+          class="hidden rounded-lg border border-line-strong px-5 py-3 font-medium text-heading transition hover:bg-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Back
+        </button>
+        <button
+          type="button"
+          id="nsc-next"
+          class="rounded-lg bg-interactive px-6 py-3 font-medium text-interactive-ink transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Next
+        </button>
+        <button
+          type="submit"
+          id="nsc-submit"
+          class="inline-flex items-center justify-center rounded-lg bg-interactive px-6 py-3 font-medium text-interactive-ink transition hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus disabled:opacity-60"
+        >
+          <span data-submit-label>Submit application</span>
+        </button>
+      </div>
+
+      <p id="form-status" role="status" aria-live="polite" class="hidden rounded-lg p-4 text-sm">
+      </p>
+    </form>
+
+    {/* Success panel — revealed by JS after a successful submit. */}
+    <div
+      id="nsc-success"
+      class="hidden rounded-xl bg-success-surface p-6 text-success ring-1 ring-line"
+    >
+      <h2 class="text-xl font-semibold">Application submitted successfully</h2>
+      <p class="mt-2 text-sm">
+        Your PHED service connection application has been received. You will receive a confirmation
+        via email/SMS shortly.
+      </p>
+      <p class="mt-4 text-sm">
+        <a
+          href="/support/new-connection"
+          class="font-medium text-link underline underline-offset-2"
+        >
+          Back to Get Connected
+        </a>
+      </p>
+    </div>
+  </div>
+
+  {
+    turnstileSiteKey && (
+      <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer />
+    )
+  }
+
+  <script>
+    import { initNscForm } from '@/scripts/nsc-form';
+    initNscForm();
+  </script>
+</BaseLayout>

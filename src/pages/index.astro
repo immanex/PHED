@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import NoticeBanner from '@/components/NoticeBanner.astro';
 import QuickActions from '@/components/QuickActions.astro';
+import HeroSlideshow from '@/components/HeroSlideshow.astro';
 import Button from '@/components/Button.astro';
 import PendingChip from '@/components/PendingChip.astro';
 import { SITE, PORTALS } from '@/lib/site';
@@ -14,16 +15,22 @@ import { SITE, PORTALS } from '@/lib/site';
   </NoticeBanner>
 
   {/* ── Hero ── */}
-  <section class="bg-brand text-brand-ink">
-    <div class="mx-auto max-w-6xl px-4 py-16 md:py-24">
-      <PendingChip
-        label="Sample hero — real photography arrives with brand assets (G7)"
-        class="mb-4"
-      />
-      <h1 class="max-w-2xl text-4xl md:text-5xl">
+  <section class="relative isolate overflow-hidden bg-brand text-brand-ink">
+    <HeroSlideshow />
+    {
+      /* Scrim: keeps the overlaid copy AA-legible over the photography in both
+        the light and dark themes. */
+    }
+    <div
+      class="absolute inset-0 bg-gradient-to-r from-brand/90 via-brand/75 to-brand/40"
+      aria-hidden="true"
+    >
+    </div>
+    <div class="relative mx-auto max-w-7xl px-4 py-16 md:py-24">
+      <h1 class="max-w-2xl text-4xl text-brand-ink md:text-5xl">
         Reliable electricity for Rivers, Bayelsa, Akwa&nbsp;Ibom and Cross&nbsp;River states
       </h1>
-      <p class="mt-4 max-w-xl text-lg text-brand-ink/80">
+      <p class="mt-4 max-w-xl text-lg text-brand-ink/90">
         {SITE.description}
       </p>
       <div class="mt-8 flex flex-wrap gap-3">
@@ -36,7 +43,12 @@ import { SITE, PORTALS } from '@/lib/site';
   </section>
 
   {/* ── Quick actions ── */}
-  <section class="mx-auto -mt-6 max-w-5xl px-4">
+  {
+    /* relative z-10: the hero above is now `relative isolate` (positioned), so
+      this card must be positioned too to keep painting on top as it floats up
+      with -mt-6. */
+  }
+  <section class="relative z-10 mx-auto -mt-6 max-w-5xl px-4">
     <h2 class="sr-only">Quick actions</h2>
     <QuickActions />
   </section>

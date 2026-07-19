@@ -1,0 +1,11 @@
+{
+  "state": "Rivers",
+  "zoneName": "Beta Zone 2",
+  "zoneType": "Commercial",
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
+  "feeders": [
+    { "area": "Borokiri", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "Town / Old Township", "role": "Feeder Desk", "phone": "070022557433" }
+  ],
+  "_sample": true
+}

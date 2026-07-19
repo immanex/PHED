@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>PHED Content Manager</title>
+  </head>
+  <body>
+    <!--
+      Sveltia CMS — git-based content editor for PHED staff.
+      Sveltia is a drop-in Decap CMS replacement that reads the same config.yml.
+      It is a static single-page app: no build step, no server of our own.
+
+      STAGED, NOT LIVE. This page loads the editor UI, but the editor cannot
+      commit anything until the GitHub backend + OAuth app in config.yml are
+      wired to a real repository. See HANDOVER_cms.md for the go-live steps.
+
+      The version is pinned (not @latest) so a future upstream change can't alter
+      behaviour without a deliberate bump here.
+    -->
+    <script src="https://unpkg.com/@sveltia/cms@0.42.0/dist/sveltia-cms.js"></script>
+  </body>
+</html>

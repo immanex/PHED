@@ -1,0 +1,158 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PendingChip from '@/components/PendingChip.astro';
+import Icon from '@/components/Icon.astro';
+import { STATES, SITE, PORTALS } from '@/lib/site';
+
+/* Renders one franchise state's zones from the `zones` content collection.
+   The four /zones/<state> pages are thin wrappers over this — single template,
+   no copy-paste (the very defect class that caused D4/D6 on the old site). */
+
+interface Props {
+  /** Must match a StateInfo.name in site.ts. */
+  state: (typeof STATES)[number]['name'];
+}
+const { state } = Astro.props;
+const info = STATES.find((s) => s.name === state)!;
+
+const all = await getCollection('zones');
+const zones = all
+  .filter((z) => z.data.state === state)
+  .sort((a, b) => a.data.zoneName.localeCompare(b.data.zoneName));
+
+const hasSample = zones.some((z) => z.data._sample);
+const callCentre = SITE.phones[0];
+---
+
+<BaseLayout
+  title={`${state} State Zones`}
+  description={`PHED zones, feeder areas and contact desks across ${state} State. ${info.blurb}`}
+>
+  <Breadcrumbs crumbs={[{ label: 'Find Your Zone', href: '/zones' }]} current={`${state} State`} />
+
+  <div class="mx-auto max-w-4xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">{state} State zones</h1>
+    <p class="mt-4 max-w-2xl text-lg text-ink-muted">{info.blurb}</p>
+
+    {
+      hasSample && (
+        <div class="mt-6 rounded-xl border border-line-strong bg-warn-surface p-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <PendingChip label="Contacts pending PHED confirmation (G2/G3)" />
+          </div>
+          <p class="mt-2 text-sm text-ink-muted">
+            Zone and feeder names reflect the network structure. To protect staff privacy we show a
+            role-based contact desk rather than personal mobile numbers; verified per-zone numbers
+            are being confirmed with PHED. For any zone you can reach the 24/7 call centre on
+            <a
+              href={`tel:${callCentre.tel}`}
+              class="font-medium text-link underline-offset-2 hover:underline"
+            >
+              {callCentre.display}
+            </a>
+            .
+          </p>
+        </div>
+      )
+    }
+
+    <div class="mt-8 space-y-6">
+      {
+        zones.map((z) => (
+          <section class="overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-line">
+            <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+              <div>
+                <h2 class="text-lg font-semibold text-heading">{z.data.zoneName}</h2>
+                {z.data.zoneType && (
+                  <p class="text-xs font-medium text-ink-faint">{z.data.zoneType} zone</p>
+                )}
+              </div>
+              {z.data.head?.phone && (
+                <a
+                  href={`tel:${z.data.head.phone}`}
+                  class="inline-flex items-center gap-2 text-sm text-link underline-offset-2 hover:underline"
+                >
+                  <Icon name="phone" class="size-4" />
+                  <span>
+                    {z.data.head.role}
+                    <span class="ml-1 tabular-nums">{z.data.head.phone}</span>
+                  </span>
+                </a>
+              )}
+            </header>
+
+            {z.data.feeders.length > 0 ? (
+              <table class="w-full text-left text-sm">
+                <caption class="sr-only">
+                  Feeder areas and contact desks for {z.data.zoneName}
+                </caption>
+                <thead>
+                  <tr class="text-xs uppercase tracking-wide text-ink-faint">
+                    <th scope="col" class="px-5 py-2 font-medium">
+                      Feeder area
+                    </th>
+                    <th scope="col" class="px-5 py-2 font-medium">
+                      Contact
+                    </th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                  {z.data.feeders.map((f) => (
+                    <tr>
+                      <td class="px-5 py-3 text-ink">
+                        {f.area}
+                        <span class="block text-xs text-ink-faint">{f.role}</span>
+                      </td>
+                      <td class="px-5 py-3">
+                        {f.phone ? (
+                          <a
+                            href={`tel:${f.phone}`}
+                            class="inline-flex items-center gap-1.5 text-link underline-offset-2 tabular-nums hover:underline"
+                          >
+                            <Icon name="phone" class="size-3.5" />
+                            {f.phone}
+                          </a>
+                        ) : (
+                          <span class="text-ink-faint">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <div class="px-5 py-4">
+                <p class="text-sm text-ink-muted">
+                  {z.data.dataNote ??
+                    'Feeder details for this zone are being confirmed with PHED. Please use the call centre above in the meantime.'}
+                </p>
+              </div>
+            )}
+          </section>
+        ))
+      }
+    </div>
+
+    {/* Cross-links */}
+    <div class="mt-10 flex flex-wrap gap-3">
+      <a
+        href="/zones"
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-line-strong px-4 font-semibold text-ink hover:bg-surface"
+      >
+        <span aria-hidden="true">&larr;</span> All states
+      </a>
+      <a
+        href={PORTALS.customerPortal.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-interactive px-4 font-semibold text-interactive-ink hover:opacity-90"
+      >
+        Report a fault
+        <Icon name="external" class="size-4" />
+        <span class="sr-only">(opens in a new tab)</span>
+      </a>
+    </div>
+  </div>
+</BaseLayout>

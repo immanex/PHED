@@ -72,11 +72,45 @@ export const PORTALS = {
   },
 } satisfies Record<string, ExternalService>;
 
+/** External graduate/trainee application form (audit §7.2). The legacy site
+ *  linked a Cognito Forms application; the exact URL was not captured in the
+ *  audit, so this is a placeholder pending PHED confirmation (G6/G11). Update
+ *  `href` when confirmed, or set `active: false` to hide the link entirely. */
+export const CAREERS_TRAINEE_FORM = {
+  label: 'Apply to the Graduate Trainee Scheme',
+  href: 'https://www.cognitoforms.com/',
+  active: true,
+  pending: true,
+} as const;
+
 export interface NavItem {
   label: string;
   href: string;
   external?: boolean;
 }
+
+/** The four franchise states (audit §3.2). `slug` matches /zones/<slug> and the
+ *  zone data files' filename prefix. Order = display order on the finder. */
+export interface StateInfo {
+  slug: string;
+  name: 'Rivers' | 'Bayelsa' | 'Akwa Ibom' | 'Cross River';
+  blurb: string;
+}
+
+export const STATES: StateInfo[] = [
+  { slug: 'rivers', name: 'Rivers', blurb: 'Port Harcourt and the wider Rivers State network.' },
+  { slug: 'bayelsa', name: 'Bayelsa', blurb: 'Yenagoa and surrounding Bayelsa State areas.' },
+  {
+    slug: 'akwa-ibom',
+    name: 'Akwa Ibom',
+    blurb: 'Uyo, Eket, Ikot Ekpene and the Akwa Ibom network.',
+  },
+  {
+    slug: 'cross-river',
+    name: 'Cross River',
+    blurb: 'Calabar, Ogoja and the Cross River State network.',
+  },
+];
 
 export const NAV_MAIN: NavItem[] = [
   { label: 'About', href: '/about' },

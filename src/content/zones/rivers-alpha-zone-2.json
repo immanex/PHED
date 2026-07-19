@@ -1,0 +1,11 @@
+{
+  "state": "Rivers",
+  "zoneName": "Alpha Zone 2",
+  "zoneType": "Commercial",
+  "head": { "role": "Commercial Desk", "phone": "070022557433" },
+  "feeders": [
+    { "area": "Rumuola", "role": "Feeder Desk", "phone": "070022557433" },
+    { "area": "GRA / Old GRA", "role": "Feeder Desk", "phone": "070022557433" }
+  ],
+  "_sample": true
+}

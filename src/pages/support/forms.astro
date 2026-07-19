@@ -1,9 +1,140 @@
 ---
-import PageStub from '@/components/PageStub.astro';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import PendingChip from '@/components/PendingChip.astro';
+
+/* Forms & Documents — from audit §5.5. Every source link was either on the
+   third-party phedcrm.jboano.com domain or used malformed percent-encoding
+   (e.g. "DIN%RAIL%METER…") and is likely broken (audit §5.5). Per the plan,
+   ZERO jboano.com or malformed URLs ship. Each document is listed with its
+   real title and type but marked pending first-party re-host until the clean
+   file lands in /public. No dead <a href> is rendered — a pending row is a
+   <div>, not a link, so nothing points at a broken URL. */
+
+interface DocItem {
+  title: string;
+  type: string;
+  /** Set once the file is re-hosted under /public (e.g. /docs/form-74.pdf). */
+  href?: string;
+}
+interface DocGroup {
+  heading: string;
+  blurb: string;
+  items: DocItem[];
+}
+
+const groups: DocGroup[] = [
+  {
+    heading: 'New service connection',
+    blurb: 'Everything you need to apply for a new electricity connection.',
+    items: [
+      { title: 'Customer Form 74', type: 'PDF' },
+      { title: 'New Service Connection Form', type: 'PDF' },
+    ],
+  },
+  {
+    heading: 'Contractors & vendors',
+    blurb: 'For registered contractors and vendors working with PHED.',
+    items: [
+      { title: 'Contractor Application Form', type: 'DOC' },
+      { title: 'Payment Schedule for Vendor Registration', type: 'PDF' },
+    ],
+  },
+  {
+    heading: 'Meter Asset Provider (MAP)',
+    blurb: 'Technical specifications and tender documents for the MAP scheme.',
+    items: [
+      { title: 'DIN Rail Meter Specification', type: 'PDF' },
+      { title: 'Prepayment Meter Specification — PHED', type: 'PDF' },
+      { title: 'Invitation to Bid — MAP', type: 'PDF' },
+      { title: 'Newspaper Advert for MAP', type: 'PDF' },
+    ],
+  },
+];
 ---
 
-<PageStub
+<BaseLayout
   title="Forms & Documents"
-  description="Download application forms, contractor documents and customer-service paperwork. All files will be re-hosted on phed.com.ng with clean filenames — no more broken percentage-encoded URLs."
-  phase="Phase 3"
-/>
+  description="Download PHED connection forms, contractor paperwork and Meter Asset Provider (MAP) scheme documents."
+>
+  <Breadcrumbs
+    crumbs={[{ label: 'Support Centre', href: '/support' }]}
+    current="Forms & Documents"
+  />
+
+  <div class="mx-auto max-w-3xl px-4 py-10">
+    <h1 class="text-3xl md:text-4xl">Forms & documents</h1>
+    <p class="mt-4 text-lg leading-relaxed text-ink-muted">
+      Download the forms you need for connections, contracting and the MAP scheme. Documents marked
+      pending are being re-hosted on phed.com.ng — check back shortly or request a copy from your
+      service centre.
+    </p>
+
+    {
+      groups.map((group) => (
+        <section class="mt-10">
+          <h2 class="text-xl font-semibold text-heading">{group.heading}</h2>
+          <p class="mt-1 text-sm text-ink-muted">{group.blurb}</p>
+          <ul class="mt-4 divide-y divide-line overflow-hidden rounded-xl bg-surface shadow-sm ring-1 ring-line">
+            {group.items.map((doc) =>
+              doc.href ? (
+                <li>
+                  <a
+                    href={doc.href}
+                    class="group flex items-center gap-3 px-5 py-4 hover:bg-tint"
+                    download
+                  >
+                    <svg
+                      class="size-5 shrink-0 text-ink-muted"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="7 10 12 15 17 10" />
+                      <line x1="12" y1="15" x2="12" y2="3" />
+                    </svg>
+                    <span class="flex-1 font-medium text-ink group-hover:text-link">
+                      {doc.title}
+                    </span>
+                    <span class="text-xs font-semibold text-ink-faint">{doc.type}</span>
+                  </a>
+                </li>
+              ) : (
+                <li class="flex items-center gap-3 px-5 py-4">
+                  <svg
+                    class="size-5 shrink-0 text-ink-faint"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                  </svg>
+                  <span class="flex-1 text-ink-muted">{doc.title}</span>
+                  <span class="text-xs font-semibold text-ink-faint">{doc.type}</span>
+                  <PendingChip label="Pending re-host" />
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+      ))
+    }
+
+    <p class="mt-10 rounded-xl bg-tint p-5 text-sm text-ink-muted">
+      Need a document that isn’t here yet? <a
+        href="/contact"
+        class="text-link underline underline-offset-2">Contact us</a
+      > and we’ll get it to you.
+    </p>
+  </div>
+</BaseLayout>
