@@ -24,3 +24,8 @@ PHED_Redesign_*
 
 # Unused assets
 assets/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
