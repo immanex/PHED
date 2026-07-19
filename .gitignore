@@ -13,3 +13,14 @@ dist/
 *.log
 .DS_Store
 Thumbs.db
+
+# Project planning, audits, and handover docs
+PHASE5_PLAN.md
+PHASE6_PLAN.md
+HANDOVER_*.md
+BUILD_STATUS.md
+PHED_Content_Audit*
+PHED_Redesign_*
+
+# Unused assets
+assets/
